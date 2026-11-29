@@ -1,0 +1,48 @@
+syntax = "v1"
+
+info (
+	title:   "Myblog API"
+	desc:    "Public HTTP endpoints for Myblog"
+	version: "0.1.0"
+)
+
+type HelloResponse {
+	Message string `json:"message"`
+}
+
+type ListCommentsRequest {
+	Slug string `path:"slug"`
+}
+
+type CreateCommentRequest {
+	Slug   string `path:"slug"`
+	Author string `json:"author"`
+	Body   string `json:"body"`
+}
+
+type Comment {
+	ID        string `json:"id"`
+	Slug      string `json:"slug"`
+	Author    string `json:"author"`
+	Body      string `json:"body"`
+	CreatedAt string `json:"createdAt"`
+}
+
+type ListCommentsResponse {
+	Comments []Comment `json:"comments"`
+}
+
+@server (
+	prefix: /api
+)
+service blog-api {
+	@handler Hello
+	get /hello returns (HelloResponse)
+
+	@handler ListComments
+	get /posts/:slug/comments (ListCommentsRequest) returns (ListCommentsResponse)
+
+	@handler CreateComment
+	post /posts/:slug/comments (CreateCommentRequest) returns (Comment)
+}
+

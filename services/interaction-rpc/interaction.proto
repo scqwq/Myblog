@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package blog.comments.v1;
+
+option go_package = "./commentpb";
+
+service Interaction {
+  rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse);
+  rpc CreateComment(CreateCommentRequest) returns (Comment);
+}
+
+message ListCommentsRequest {
+  string slug = 1;
+}
+
+message CreateCommentRequest {
+  string slug = 1;
+  string author = 2;
+  string body = 3;
+}
+
+message Comment {
+  int64 id = 1;
+  string slug = 2;
+  string author = 3;
+  string body = 4;
+  string created_at = 5;
+}
+
+message ListCommentsResponse {
+  repeated Comment comments = 1;
+}

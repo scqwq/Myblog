@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello World</title>
+  <style>
+    body { font: 1rem/1.6 system-ui, sans-serif; max-width: 34rem; margin: 12vh auto; padding: 0 1.25rem; }
+    #status { color: #454b58; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hello World</h1>
+    <p id="status" role="status">正在请求 Go API…</p>
+  </main>
+  <script>
+    const status = document.querySelector('#status');
+    fetch('/api/hello')
+      .then((response) => {
+        if (!response.ok) throw new Error('API request failed');
+        return response.json();
+      })
+      .then(({ message }) => { status.textContent = `Go API 返回：${message}`; })
+      .catch(() => { status.textContent = '静态页面已打开，Go API 暂时不可用。'; });
+  </script>
+</body>
+</html>

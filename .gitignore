@@ -1,0 +1,4 @@
+.env
+bin/
+web/hugo/public/
+web/hugo/resources/_gen/

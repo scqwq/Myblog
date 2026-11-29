@@ -1,0 +1,174 @@
+openapi: 3.1.0
+info:
+  title: Myblog API
+  version: 0.1.0
+  description: Public HTTP API for the demo and article comments.
+servers:
+  - url: /
+paths:
+  /api/hello:
+    get:
+      operationId: hello
+      summary: Return the demo greeting
+      responses:
+        '200':
+          description: Greeting
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    example: Hello World
+  /api/posts/{slug}/comments:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Slug'
+    get:
+      operationId: listComments
+      summary: List the latest 50 comments, newest first
+      responses:
+        '200':
+          description: A comments array, empty when the post has no comments
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [comments]
+                properties:
+                  comments:
+                    type: array
+                    maxItems: 50
+                    items:
+                      $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+    post:
+      operationId: createComment
+      summary: Add a comment to an article slug
+      requestBody:
+        required: true
+        description: One JSON object, up to 16 KiB.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [author, body]
+              additionalProperties: false
+              properties:
+                author:
+                  $ref: '#/components/schemas/CommentAuthor'
+                body:
+                  $ref: '#/components/schemas/CommentBody'
+      responses:
+        '201':
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+components:
+  schemas:
+    Slug:
+      type: string
+      minLength: 1
+      maxLength: 120
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+      example: hello-world
+    CommentAuthor:
+      type: string
+      minLength: 1
+      maxLength: 80
+      pattern: '^[^\u0000]*[^\s\u0000][^\u0000]*$'
+      description: Nonblank display name, without NUL characters. Surrounding whitespace is trimmed.
+    CommentBody:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      pattern: '^[^\u0000]*[^\s\u0000][^\u0000]*$'
+      description: Nonblank plain text, without NUL characters. Surrounding whitespace is trimmed.
+    Comment:
+      type: object
+      required: [id, slug, author, body, createdAt]
+      properties:
+        id:
+          type: string
+          pattern: '^[1-9][0-9]*$'
+          description: Decimal identifier serialized as text to preserve precision.
+        slug:
+          $ref: '#/components/schemas/Slug'
+        author:
+          $ref: '#/components/schemas/CommentAuthor'
+        body:
+          $ref: '#/components/schemas/CommentBody'
+        createdAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+  responses:
+    BadRequest:
+      description: Invalid slug, author, comment body, or JSON.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BodyTooLarge:
+      description: The JSON request exceeds 16 KiB.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnsupportedMediaType:
+      description: The request must use application/json.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: The API could not complete the request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unavailable:
+      description: The comment service is unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Timeout:
+      description: The comment service failed to respond before the deadline.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

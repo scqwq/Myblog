@@ -1,0 +1,11 @@
+Name: blog-api
+Host: 127.0.0.1
+Port: 8080
+Timeout: 5000
+Middlewares:
+  MaxBytes: false
+InteractionRPC:
+  Endpoints:
+    - 127.0.0.1:9000
+  NonBlock: true
+  Timeout: 3000
