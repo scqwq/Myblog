@@ -46,6 +46,7 @@ go run ./services/blog-api -f ./services/blog-api/etc/blog-api.yaml -web ./web/p
 | `services/interaction-rpc/internal/model` | `Comment` 模型和 `CommentRepository` 接口 |
 | `services/interaction-rpc/internal/repository` | PostgreSQL 连接、迁移和 GORM 实现，以及本地测试用的内存实现 |
 | `docs/openapi.yaml` | 对外的 OpenAPI 3.1 HTTP 契约 |
+| [数据库设计](docs/database.md) | 账号、验证码、会话和评论模型及 PostgreSQL 迁移 |
 | `web/public/index.html` | 由 Go 本地托管或由 Nginx 部署的示例页面 |
 | `web/hugo/content/post` 和 `web/hugo/static` | 预留给现有博客的 Markdown 和静态资源 |
 | `deploy/nginx` 和 `compose.yaml` | Nginx 路由、镜像构建、服务网络和数据库数据卷 |

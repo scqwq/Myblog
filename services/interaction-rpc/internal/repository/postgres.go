@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/scqwq/myblog/services/interaction-rpc/internal/model"
+	"github.com/scqwq/myblog/services/internal/database"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -42,14 +43,9 @@ func OpenPostgres(ctx context.Context, dsn string) (*PostgresComments, func() er
 		pool.Close()
 		return nil, nil, fmt.Errorf("connect to PostgreSQL: %w", err)
 	}
-	if err := db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Exec("SELECT pg_advisory_xact_lock(1045013911)").Error; err != nil {
-			return err
-		}
-		return tx.AutoMigrate(&model.Comment{})
-	}); err != nil {
+	if err := database.Migrate(ctx, db); err != nil {
 		pool.Close()
-		return nil, nil, fmt.Errorf("migrate comments table: %w", err)
+		return nil, nil, fmt.Errorf("migrate database: %w", err)
 	}
 	return &PostgresComments{db: db}, pool.Close, nil
 }
