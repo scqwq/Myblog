@@ -1,0 +1,92 @@
+[data-myblog-settings="ready"] #sub-nav .dark-mode-btn {
+  display: none;
+}
+
+.reading-settings {
+  position: relative;
+  align-self: center;
+  margin-inline: 0.6rem;
+}
+
+.reading-settings summary {
+  cursor: pointer;
+  padding: 0.45rem 0.6rem;
+  color: var(--color-default);
+  white-space: nowrap;
+}
+
+.reading-settings-panel {
+  position: absolute;
+  z-index: 10;
+  inset-inline-end: 0;
+  width: min(14rem, 75vw);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.65rem;
+  background: var(--color-wrap);
+  color: var(--color-default);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+.reading-settings-panel label {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.reading-settings-panel select {
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--color-wrap);
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  padding: 0.25rem;
+}
+
+/* Keep the mobile menu visible even when the theme's remote icon font is unavailable. */
+#main-nav #main-nav-toggle,
+#sub-nav .dark-mode-btn {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+#main-nav #main-nav-toggle::before {
+  font-family: system-ui, sans-serif;
+  content: "☰";
+}
+
+[data-font="sans"] .article-inner .article-entry {
+  font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+[data-font="serif"] .article-inner .article-entry {
+  font-family: Georgia, "Songti SC", SimSun, serif;
+}
+
+[data-reading-theme="paper"] #main .article-inner {
+  --color-wrap: #fbf5e8;
+  --color-default: #4a392a;
+  --color-link: #945124;
+}
+
+[data-theme="dark"][data-reading-theme="paper"] #main .article-inner {
+  --color-wrap: #332b24;
+  --color-default: #ebdcc8;
+  --color-link: #f1ae80;
+}
+
+[data-reading-theme="paper"] .article-inner .article-entry {
+  line-height: 1.9;
+}
+
+[data-reading-theme="focus"] .article-inner .article-entry {
+  max-inline-size: 70ch;
+  margin-inline: auto;
+  font-size: 1.1rem;
+  line-height: 1.85;
+}

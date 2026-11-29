@@ -2,6 +2,8 @@
 
 用 go-zero 搭建的博客后端骨架。浏览器通过 HTTP 调用 `blog-api`，评论请求通过 gRPC 交给 `interaction-rpc`。本地可以用 Go 直接提供示例页，并在内存里保存评论。部署时由 Nginx 提供静态页面，评论由 PostgreSQL 持久化。
 
+正式博客页面位于 `web/hugo/`，由 Hugo Extended 和 Reimu 构建。站点配置、新建文章、Windows 预览和 Ubuntu 手动发布见 [静态站点维护](docs/static-site.md)。
+
 ## 本地启动（只用 Go）
 
 安装 Go 1.25 或更新版本。两个服务从项目根目录启动时自动读取 `.env`。新环境可把 `.env.example` 复制为 `.env`。Mock 模式下可留空数据库密码。从项目根目录打开两个 PowerShell 终端，分别运行：
@@ -48,7 +50,7 @@ go run ./services/blog-api -f ./services/blog-api/etc/blog-api.yaml -web ./web/p
 | `docs/openapi.yaml` | 对外的 OpenAPI 3.1 HTTP 契约 |
 | [数据库设计](docs/database.md) | 账号、验证码、会话和评论模型及 PostgreSQL 迁移 |
 | `web/public/index.html` | 由 Go 本地托管或由 Nginx 部署的示例页面 |
-| `web/hugo/content/post` 和 `web/hugo/static` | 预留给现有博客的 Markdown 和静态资源 |
+| `web/hugo/content/post` 和 `web/hugo/static` | Markdown 文章和静态资源，构建结果在 `web/hugo/public/` |
 | `deploy/nginx` 和 `compose.yaml` | Nginx 路由、镜像构建、服务网络和数据库数据卷 |
 
 ## 部署阶段用 Docker Compose 运行
@@ -97,7 +99,7 @@ go run ./services/interaction-rpc -f ./services/interaction-rpc/etc/blog.comment
 go run ./services/blog-api -f ./services/blog-api/etc/blog-api.yaml -web ./web/public/index.html
 ```
 
-## 修改接口与迁移 Hugo
+## 修改接口
 
 在项目根目录运行以下 PowerShell 命令。生成 RPC 需要 `protoc`、`protoc-gen-go` 和 `protoc-gen-go-grpc`。当前骨架使用 goctl 1.10.2 生成。
 
@@ -112,5 +114,3 @@ Pop-Location
 
 go test ./...
 ```
-
-迁移旧博客时，将 `content/post` 和 `static` 按原目录结构放进 `web/hugo`，再搬入 Hugo 配置和主题。构建完成后把 `BLOG_WEB_DIR` 指向 Hugo 的产物目录。文章仍由 Hugo 生成网址，评论始终走同一个 `/api/posts/{slug}/comments`。评论 slug 采用小写英文字母、数字和连字符，接入正文模板时可给文章指定一个稳定的标识。迁移文章与服务器发布 workflow 留待后续接入。

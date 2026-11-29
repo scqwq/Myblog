@@ -1,0 +1,5 @@
+{{- $style := resources.Get "myblog/reading.css" | minify | fingerprint -}}
+{{- $script := resources.Get "myblog/reading.js" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+<script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"
+  data-font="{{ .Site.Params.reading.font }}" data-reading-theme="{{ .Site.Params.reading.theme }}"></script>

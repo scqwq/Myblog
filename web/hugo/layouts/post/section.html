@@ -1,0 +1,9 @@
+{{ define "main" }}
+  {{ $paginator := .Paginate .RegularPages (int .Site.Params.paginate.post) }}
+  {{ range $index, $page := $paginator.Pages }}
+    {{ partial "post.html" (dict "index" $index "ctx" $ "page" $page) }}
+  {{ else }}
+    <p>还没有发布文章。</p>
+  {{ end }}
+  {{ partial "pagination.html" . }}
+{{ end }}

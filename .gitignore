@@ -2,3 +2,4 @@
 bin/
 web/hugo/public/
 web/hugo/resources/_gen/
+web/hugo/.hugo_build.lock

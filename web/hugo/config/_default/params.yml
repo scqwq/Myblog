@@ -1,0 +1,56 @@
+# 站点外观与文章列表
+author: Myblog
+description: 技术笔记与个人文章
+mainSections: [post]
+banner: images/banner-800w.webp
+avatar: reimu.png
+toc: true
+
+menu:
+  - name: home
+    url: ""
+    icon: false
+  - name: post_list
+    url: post/
+    icon: false
+  - name: categories
+    url: categories/
+    icon: false
+  - name: tags
+    url: tags/
+    icon: false
+
+paginate:
+  post: 10
+  archive: 20
+
+sidebar:
+  position: right
+  article:
+    show_common: false
+
+dark_mode:
+  # auto 跟随系统，true 深色，false 浅色。
+  enable: auto
+
+reading:
+  # font 可选 system、sans、serif。theme 可选 reimu、paper、focus。
+  font: system
+  theme: reimu
+
+font:
+  enable: false
+footer:
+  since: 2026
+  count: false
+  busuanzi: false
+preloader:
+  enable: false
+animation:
+  enable: false
+pace:
+  enable: false
+firework:
+  enable: false
+comment:
+  enable: false
