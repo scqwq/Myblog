@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	Interaction_ListComments_FullMethodName  = "/blog.comments.v1.Interaction/ListComments"
 	Interaction_CreateComment_FullMethodName = "/blog.comments.v1.Interaction/CreateComment"
+	Interaction_EditComment_FullMethodName   = "/blog.comments.v1.Interaction/EditComment"
 )
 
 // InteractionClient is the client API for Interaction service.
@@ -29,6 +30,7 @@ const (
 type InteractionClient interface {
 	ListComments(ctx context.Context, in *ListCommentsRequest, opts ...grpc.CallOption) (*ListCommentsResponse, error)
 	CreateComment(ctx context.Context, in *CreateCommentRequest, opts ...grpc.CallOption) (*Comment, error)
+	EditComment(ctx context.Context, in *EditCommentRequest, opts ...grpc.CallOption) (*Comment, error)
 }
 
 type interactionClient struct {
@@ -59,12 +61,23 @@ func (c *interactionClient) CreateComment(ctx context.Context, in *CreateComment
 	return out, nil
 }
 
+func (c *interactionClient) EditComment(ctx context.Context, in *EditCommentRequest, opts ...grpc.CallOption) (*Comment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Comment)
+	err := c.cc.Invoke(ctx, Interaction_EditComment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InteractionServer is the server API for Interaction service.
 // All implementations must embed UnimplementedInteractionServer
 // for forward compatibility.
 type InteractionServer interface {
 	ListComments(context.Context, *ListCommentsRequest) (*ListCommentsResponse, error)
 	CreateComment(context.Context, *CreateCommentRequest) (*Comment, error)
+	EditComment(context.Context, *EditCommentRequest) (*Comment, error)
 	mustEmbedUnimplementedInteractionServer()
 }
 
@@ -80,6 +93,9 @@ func (UnimplementedInteractionServer) ListComments(context.Context, *ListComment
 }
 func (UnimplementedInteractionServer) CreateComment(context.Context, *CreateCommentRequest) (*Comment, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateComment not implemented")
+}
+func (UnimplementedInteractionServer) EditComment(context.Context, *EditCommentRequest) (*Comment, error) {
+	return nil, status.Error(codes.Unimplemented, "method EditComment not implemented")
 }
 func (UnimplementedInteractionServer) mustEmbedUnimplementedInteractionServer() {}
 func (UnimplementedInteractionServer) testEmbeddedByValue()                     {}
@@ -138,6 +154,24 @@ func _Interaction_CreateComment_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Interaction_EditComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EditCommentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InteractionServer).EditComment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Interaction_EditComment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InteractionServer).EditComment(ctx, req.(*EditCommentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Interaction_ServiceDesc is the grpc.ServiceDesc for Interaction service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -152,6 +186,10 @@ var Interaction_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateComment",
 			Handler:    _Interaction_CreateComment_Handler,
+		},
+		{
+			MethodName: "EditComment",
+			Handler:    _Interaction_EditComment_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

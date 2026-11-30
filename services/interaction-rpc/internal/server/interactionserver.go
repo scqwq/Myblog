@@ -32,3 +32,8 @@ func (s *InteractionServer) CreateComment(ctx context.Context, in *commentpb.Cre
 	l := logic.NewCreateCommentLogic(ctx, s.svcCtx)
 	return l.CreateComment(in)
 }
+
+func (s *InteractionServer) EditComment(ctx context.Context, in *commentpb.EditCommentRequest) (*commentpb.Comment, error) {
+	l := logic.NewEditCommentLogic(ctx, s.svcCtx)
+	return l.EditComment(in)
+}

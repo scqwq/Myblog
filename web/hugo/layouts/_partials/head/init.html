@@ -3,3 +3,7 @@
 <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
 <script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"
   data-font="{{ .Site.Params.reading.font }}" data-reading-theme="{{ .Site.Params.reading.theme }}"></script>
+{{- $dynamicStyle := resources.Get "myblog/dynamic.css" | minify | fingerprint -}}
+{{- $dynamicScript := resources.Get "myblog/dynamic.js" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $dynamicStyle.RelPermalink }}" integrity="{{ $dynamicStyle.Data.Integrity }}">
+<script src="{{ $dynamicScript.RelPermalink }}" integrity="{{ $dynamicScript.Data.Integrity }}" defer></script>

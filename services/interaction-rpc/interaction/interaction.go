@@ -16,12 +16,14 @@ import (
 type (
 	Comment              = commentpb.Comment
 	CreateCommentRequest = commentpb.CreateCommentRequest
+	EditCommentRequest   = commentpb.EditCommentRequest
 	ListCommentsRequest  = commentpb.ListCommentsRequest
 	ListCommentsResponse = commentpb.ListCommentsResponse
 
 	Interaction interface {
 		ListComments(ctx context.Context, in *ListCommentsRequest, opts ...grpc.CallOption) (*ListCommentsResponse, error)
 		CreateComment(ctx context.Context, in *CreateCommentRequest, opts ...grpc.CallOption) (*Comment, error)
+		EditComment(ctx context.Context, in *EditCommentRequest, opts ...grpc.CallOption) (*Comment, error)
 	}
 
 	defaultInteraction struct {
@@ -43,4 +45,9 @@ func (m *defaultInteraction) ListComments(ctx context.Context, in *ListCommentsR
 func (m *defaultInteraction) CreateComment(ctx context.Context, in *CreateCommentRequest, opts ...grpc.CallOption) (*Comment, error) {
 	client := commentpb.NewInteractionClient(m.cli.Conn())
 	return client.CreateComment(ctx, in, opts...)
+}
+
+func (m *defaultInteraction) EditComment(ctx context.Context, in *EditCommentRequest, opts ...grpc.CallOption) (*Comment, error) {
+	client := commentpb.NewInteractionClient(m.cli.Conn())
+	return client.EditComment(ctx, in, opts...)
 }

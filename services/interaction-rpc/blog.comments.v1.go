@@ -17,6 +17,7 @@ import (
 	"github.com/scqwq/myblog/services/interaction-rpc/internal/server"
 	"github.com/scqwq/myblog/services/interaction-rpc/internal/svc"
 	"github.com/scqwq/myblog/services/internal/appenv"
+	"github.com/scqwq/myblog/services/internal/database"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/service"
@@ -63,27 +64,24 @@ func main() {
 		}
 		c.ListenOn = net.JoinHostPort(host, strconv.Itoa(rpcPort))
 	}
+	secret, err := appenv.AuthSecret()
+	if err != nil {
+		log.Fatal(err)
+	}
 	var comments model.CommentRepository
 	if memory {
 		log.Print("Using in-memory comments for local development")
 		comments = repository.NewMemoryComments()
 	} else {
-		if _, set := os.LookupEnv("PGPASSWORD"); !set {
-			if password := os.Getenv("POSTGRES_PASSWORD"); password != "" {
-				if err := os.Setenv("PGPASSWORD", password); err != nil {
-					log.Fatal("could not set PostgreSQL password")
-				}
-			}
-		}
 		initCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-		postgresComments, closeDB, err := repository.OpenPostgres(initCtx, os.Getenv("POSTGRES_DSN"))
+		db, closeDB, err := database.OpenPostgres(initCtx)
 		cancel()
 		if err != nil {
 			log.Fatal(err)
 		}
 		log.Print("Using PostgreSQL for comments")
 		defer closeDB()
-		comments = postgresComments
+		comments = repository.NewPostgresComments(db)
 	}
 	ctx := svc.NewServiceContext(comments)
 
@@ -94,6 +92,7 @@ func main() {
 			reflection.Register(grpcServer)
 		}
 	})
+	s.AddUnaryInterceptors(server.RequireWriteKey(appenv.CommentWriteKey(secret)))
 	defer s.Stop()
 
 	fmt.Printf("Starting rpc server at %s...\n", c.ListenOn)

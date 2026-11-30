@@ -1,0 +1,6 @@
+{{- define "main" -}}
+  {{- partial "article.html" . -}}
+  {{- if and (not .Params.link) (ne .Params.comments false) -}}
+    {{- partial "myblog/comments.html" . -}}
+  {{- end -}}
+{{- end -}}

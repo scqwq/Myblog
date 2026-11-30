@@ -7,6 +7,7 @@ option go_package = "./commentpb";
 service Interaction {
   rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse);
   rpc CreateComment(CreateCommentRequest) returns (Comment);
+  rpc EditComment(EditCommentRequest) returns (Comment);
 }
 
 message ListCommentsRequest {
@@ -17,6 +18,14 @@ message CreateCommentRequest {
   string slug = 1;
   string author = 2;
   string body = 3;
+  int64 user_id = 4;
+}
+
+message EditCommentRequest {
+  string slug = 1;
+  int64 id = 2;
+  string body = 3;
+  int64 user_id = 4;
 }
 
 message Comment {
@@ -25,6 +34,8 @@ message Comment {
   string author = 3;
   string body = 4;
   string created_at = 5;
+  int64 user_id = 6;
+  string edited_at = 7;
 }
 
 message ListCommentsResponse {

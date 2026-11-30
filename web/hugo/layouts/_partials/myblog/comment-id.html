@@ -1,0 +1,13 @@
+{{- $id := .Params.comment_id -}}
+{{- $pattern := "^[a-z0-9]+(-[a-z0-9]+)*$" -}}
+{{- if isset .Params "comment_id" -}}
+  {{- if or (ne (printf "%T" $id) "string") (gt (len (string $id)) 120) (not (findRE $pattern (string $id))) -}}
+    {{- errorf "%s: comment_id must be 1-120 characters of lowercase letters, digits and single hyphens between groups" .File.Path -}}
+  {{- end -}}
+{{- else -}}
+  {{- $id = .Slug | default .File.ContentBaseName -}}
+  {{- if or (gt (len $id) 120) (not (findRE $pattern $id)) -}}
+    {{- $id = printf "post-%s" (sha256 .File.Path) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $id -}}

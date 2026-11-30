@@ -19,6 +19,9 @@ menu:
   - name: tags
     url: tags/
     icon: false
+  - name: account
+    url: account/
+    icon: false
 
 paginate:
   post: 10

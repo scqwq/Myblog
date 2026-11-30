@@ -2,6 +2,7 @@ package model
 
 import (
 	"context"
+	"errors"
 	"time"
 )
 
@@ -22,7 +23,10 @@ type Comment struct {
 	EditedAt  *time.Time
 }
 
+var ErrCommentNotFound = errors.New("comment not found for this article and owner")
+
 type CommentRepository interface {
 	ListByPost(ctx context.Context, slug string) ([]Comment, error)
 	Create(ctx context.Context, comment *Comment) error
+	Edit(ctx context.Context, slug string, id, userID int64, body string) (*Comment, error)
 }

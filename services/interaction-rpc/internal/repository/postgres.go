@@ -2,16 +2,10 @@ package repository
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"os"
-	"time"
 
 	"github.com/scqwq/myblog/services/interaction-rpc/internal/model"
-	"github.com/scqwq/myblog/services/internal/database"
-	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
+	"gorm.io/gorm/clause"
 )
 
 type PostgresComments struct {
@@ -20,34 +14,8 @@ type PostgresComments struct {
 
 var _ model.CommentRepository = (*PostgresComments)(nil)
 
-func OpenPostgres(ctx context.Context, dsn string) (*PostgresComments, func() error, error) {
-	if dsn == "" && os.Getenv("PGDATABASE") == "" {
-		return nil, nil, errors.New("configure POSTGRES_DSN or PostgreSQL PG* environment variables")
-	}
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
-		DisableAutomaticPing: true,
-		Logger:               logger.Default.LogMode(logger.Silent),
-	})
-	if err != nil {
-		return nil, nil, errors.New("invalid PostgreSQL connection configuration")
-	}
-	pool, err := db.DB()
-	if err != nil {
-		return nil, nil, fmt.Errorf("open database connection pool: %w", err)
-	}
-	pool.SetMaxOpenConns(10)
-	pool.SetMaxIdleConns(2)
-	pool.SetConnMaxLifetime(30 * time.Minute)
-
-	if err := pool.PingContext(ctx); err != nil {
-		pool.Close()
-		return nil, nil, fmt.Errorf("connect to PostgreSQL: %w", err)
-	}
-	if err := database.Migrate(ctx, db); err != nil {
-		pool.Close()
-		return nil, nil, fmt.Errorf("migrate database: %w", err)
-	}
-	return &PostgresComments{db: db}, pool.Close, nil
+func NewPostgresComments(db *gorm.DB) *PostgresComments {
+	return &PostgresComments{db: db}
 }
 
 func (r *PostgresComments) ListByPost(ctx context.Context, slug string) ([]model.Comment, error) {
@@ -62,4 +30,19 @@ func (r *PostgresComments) ListByPost(ctx context.Context, slug string) ([]model
 
 func (r *PostgresComments) Create(ctx context.Context, comment *model.Comment) error {
 	return r.db.WithContext(ctx).Create(comment).Error
+}
+
+func (r *PostgresComments) Edit(ctx context.Context, slug string, id, userID int64, body string) (*model.Comment, error) {
+	var comment model.Comment
+	result := r.db.WithContext(ctx).Model(&comment).
+		Clauses(clause.Returning{}).
+		Where("post_slug = ? AND id = ? AND user_id = ?", slug, id, userID).
+		Updates(map[string]any{"body": body, "edited_at": gorm.Expr("GREATEST(clock_timestamp(), created_at)")})
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return nil, model.ErrCommentNotFound
+	}
+	return &comment, nil
 }

@@ -48,17 +48,24 @@ var slugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
 func validateSlug(slug string) error {
 	if len(slug) > model.MaxSlugLength || !slugPattern.MatchString(slug) {
-		return status.Error(codes.InvalidArgument, "Use 1-120 lowercase letters, digits, and single hyphens between groups for the article slug.")
+		return status.Error(codes.InvalidArgument, "文章标识须为 1 至 120 个小写字母、数字或组间连字符。")
 	}
 	return nil
 }
 
 func toProto(comment *model.Comment) *commentpb.Comment {
-	return &commentpb.Comment{
+	result := &commentpb.Comment{
 		Id:        comment.ID,
 		Slug:      comment.PostSlug,
 		Author:    comment.Author,
 		Body:      comment.Body,
 		CreatedAt: comment.CreatedAt.UTC().Format(time.RFC3339Nano),
 	}
+	if comment.UserID != nil {
+		result.UserId = *comment.UserID
+	}
+	if comment.EditedAt != nil {
+		result.EditedAt = comment.EditedAt.UTC().Format(time.RFC3339Nano)
+	}
+	return result
 }

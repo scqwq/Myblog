@@ -1,0 +1,37 @@
+{{- define "main" -}}
+<section class="article-inner myblog-panel myblog-account" data-account>
+  <h2>账号</h2>
+  <p class="myblog-status" role="status" data-status></p>
+  <noscript><p>开启 JavaScript 后可登录和管理账号。</p></noscript>
+
+  <form data-form="login" method="post" hidden>
+    <label>邮箱 <input type="email" name="email" required maxlength="254" autocomplete="username"></label>
+    <label>密码 <input type="password" name="password" required autocomplete="current-password"></label>
+    <div class="myblog-actions">
+      <button type="submit">登录</button>
+      <a data-mode="register" href="?mode=register">注册</a>
+    </div>
+  </form>
+
+  <form data-form="register" method="post" hidden>
+    <label>邮箱 <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+    <button type="button" class="myblog-secondary" data-send-code>发送验证码</button>
+    <label>6 位验证码 <input type="text" name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+    <label>昵称 <input type="text" name="nickname" required maxlength="80" autocomplete="nickname"></label>
+    <label>密码（至少 8 个字符） <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <div class="myblog-actions">
+      <button type="submit">注册</button>
+      <a data-mode="login" href="?mode=login">返回登录</a>
+    </div>
+  </form>
+
+  <form data-form="profile" method="post" hidden>
+    <label>昵称 <input type="text" name="nickname" required maxlength="80" autocomplete="nickname"></label>
+    <label>简介 <textarea name="bio" rows="3" maxlength="500"></textarea></label>
+    <div class="myblog-actions">
+      <button type="submit">保存资料</button>
+      <button type="button" class="myblog-secondary" data-logout>退出登录</button>
+    </div>
+  </form>
+</section>
+{{- end -}}

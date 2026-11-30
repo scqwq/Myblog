@@ -33,11 +33,13 @@ func (l *CreateCommentLogic) CreateComment(in *commentpb.CreateCommentRequest) (
 		return nil, err
 	}
 	author, body := in.GetAuthor(), in.GetBody()
-	if !validText(author, model.MaxAuthorLength) || !validText(body, model.MaxBodyLength) {
-		return nil, status.Error(codes.InvalidArgument, "Provide a nonblank author (at most 80 characters) and body (at most 2000 characters), without NUL characters.")
+	if in.GetUserId() <= 0 || !validText(author, model.MaxAuthorLength) || !validText(body, model.MaxBodyLength) {
+		return nil, status.Error(codes.InvalidArgument, "评论正文须为 1 至 2000 字。请确认登录账号已设置有效昵称。")
 	}
+	userID := in.GetUserId()
 	comment := &model.Comment{
 		PostSlug: in.GetSlug(),
+		UserID:   &userID,
 		Author:   strings.TrimSpace(author),
 		Body:     strings.TrimSpace(body),
 	}

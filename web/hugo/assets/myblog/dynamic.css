@@ -1,0 +1,57 @@
+.myblog-panel {
+  padding: clamp(1rem, 4vw, 2rem);
+  color: var(--color-default);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.myblog-panel [hidden] { display: none !important; }
+.myblog-panel h2 { margin: 0 0 1rem; font-size: 1.5rem; }
+.myblog-panel a { color: var(--color-link); text-decoration: underline; }
+.myblog-account { max-width: 34rem; margin-inline: auto; }
+.myblog-comments { margin-top: 1.5rem; scroll-margin-top: 4rem; }
+
+.myblog-panel form {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.myblog-panel label { display: grid; gap: 0.35rem; }
+
+.myblog-panel input,
+.myblog-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-wrap);
+  color: inherit;
+  font: inherit;
+}
+
+.myblog-panel textarea { resize: vertical; }
+.myblog-panel .myblog-actions { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; align-items: center; }
+
+.myblog-panel button {
+  justify-self: start;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  background: var(--color-wrap);
+  color: var(--color-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.myblog-panel button.myblog-secondary { color: inherit; border-color: var(--color-border); }
+.myblog-panel button:disabled { opacity: 0.6; cursor: default; }
+
+.myblog-status { margin: 0 0 0.85rem; }
+.myblog-status:empty { margin: 0; }
+.myblog-comment { padding-top: 0.85rem; margin-top: 0.85rem; border-top: 1px solid var(--color-border); }
+.myblog-comment header { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem 1rem; }
+.myblog-comment p { margin: 0.5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.myblog-comment form { margin-top: 0.7rem; }

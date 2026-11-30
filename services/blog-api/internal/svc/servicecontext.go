@@ -1,16 +1,20 @@
-// Code scaffolded by goctl. Safe to edit.
-// goctl 1.10.2
-
 package svc
 
 import (
+	"context"
+
+	"github.com/scqwq/myblog/services/blog-api/internal/account"
 	"github.com/scqwq/myblog/services/interaction-rpc/interaction"
+	"google.golang.org/grpc/metadata"
 )
 
 type ServiceContext struct {
-	Comments interaction.Interaction
+	Comments        interaction.Interaction
+	Accounts        *account.Service
+	SecureCookie    bool
+	CommentWriteKey string
 }
 
-func NewServiceContext(comments interaction.Interaction) *ServiceContext {
-	return &ServiceContext{Comments: comments}
+func (s *ServiceContext) CommentWriteContext(ctx context.Context) context.Context {
+	return metadata.AppendToOutgoingContext(ctx, "myblog-comment-key", s.CommentWriteKey)
 }

@@ -20,8 +20,15 @@ func ListCommentsHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
+		var viewerID int64
+		if token := sessionToken(r); token != "" && svcCtx.Accounts != nil {
+			user, err := svcCtx.Accounts.User(r.Context(), token)
+			if err == nil {
+				viewerID = user.ID
+			}
+		}
 		l := logic.NewListCommentsLogic(r.Context(), svcCtx)
-		resp, err := l.ListComments(&req)
+		resp, err := l.ListComments(&req, viewerID)
 		if err != nil {
 			writeRPCError(w, r, err)
 		} else {

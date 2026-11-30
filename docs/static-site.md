@@ -54,7 +54,7 @@ comment_id: my-note
 
 - 将封面放到 `static/images/posts/go-note.webp`，正文配图放到 `static/images/posts/flow.webp`。封面可省略。也可以用 `content/post/my-note/index.md`，将正文配图放在同目录并用 `![图示](flow.webp)` 引用。
 - 从 `##` 开始写正文章节。默认收录二至四级标题。PC 的目录在右侧，手机点顶部菜单即可看到目录。
-- 文件名默认生成 `/post/my-note/`，`slug` 可以改最后一段。迁移旧文章时，用 `url: /post/旧文章地址/` 保留原网址，或用 `aliases: [/post/旧链接/]` 为旧链接生成跳转。`link` 是 Reimu 的文章卡片外链。`comment_id` 预留给评论功能，可用小写英文字母、数字和连字符，并保持唯一。
+- 文件名默认生成 `/post/my-note/`，`slug` 可以改最后一段。迁移旧文章时，用 `url: /post/旧文章地址/` 保留原网址，或用 `aliases: [/post/旧链接/]` 为旧链接生成跳转。`link` 是 Reimu 的文章卡片外链。`comment_id` 用于关联评论，可用小写英文字母、数字和组间连字符，最长 120 个字符。建议发布时明确填写，之后改文件名或文章地址也继续使用同一个值。未填时使用有效的 `slug` 或文件名，其余情况使用文件路径生成的标识。重名会导致构建报错。设置 `comments: false` 可关闭文章评论区。
 - 发布时把 `draft` 改成 `false`，日期填当前或过去的时间。Hugo 会根据 `categories` 和 `tags` 将文章加入对应页面。可将内置示例 `start-here.md` 转为草稿或删除。
 
 ## 本机用 Nginx 浏览

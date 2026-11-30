@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
@@ -11,12 +12,15 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"time"
 
+	"github.com/scqwq/myblog/services/blog-api/internal/account"
 	"github.com/scqwq/myblog/services/blog-api/internal/config"
 	"github.com/scqwq/myblog/services/blog-api/internal/handler"
 	"github.com/scqwq/myblog/services/blog-api/internal/svc"
 	"github.com/scqwq/myblog/services/interaction-rpc/interaction"
 	"github.com/scqwq/myblog/services/internal/appenv"
+	"github.com/scqwq/myblog/services/internal/database"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/rest"
@@ -58,10 +62,44 @@ func main() {
 	}
 	defer client.Conn().Close()
 
+	secret, err := appenv.AuthSecret()
+	if err != nil {
+		log.Fatal(err)
+	}
+	secureCookie, err := appenv.Bool("BLOG_COOKIE_SECURE", false)
+	if err != nil {
+		log.Fatal(err)
+	}
+	mailer, err := account.SMTPFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	ctx := &svc.ServiceContext{
+		Comments:        interaction.NewInteraction(client),
+		SecureCookie:    secureCookie,
+		CommentWriteKey: appenv.CommentWriteKey(secret),
+	}
+	if os.Getenv("POSTGRES_DSN") != "" || os.Getenv("PGDATABASE") != "" {
+		initCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		db, closeDB, err := database.OpenPostgres(initCtx)
+		cancel()
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer closeDB()
+		ctx.Accounts = account.New(db, secret, mailer)
+	} else {
+		log.Print("Account endpoints need PostgreSQL configuration")
+	}
+	if len(secret) == 0 || mailer == nil {
+		log.Print("Registration needs BLOG_AUTH_SECRET and the SMTP configuration")
+	}
+
+	// The default error log can include request bodies and cookies.
+	c.Middlewares.Log = false
 	server := rest.MustNewServer(c.RestConf)
 	defer server.Stop()
-
-	ctx := svc.NewServiceContext(interaction.NewInteraction(client))
+	server.Use(handler.APIProtection)
 	handler.RegisterHandlers(server, ctx)
 	if *demoPage != "" {
 		info, err := os.Stat(*demoPage)

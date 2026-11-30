@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Myblog API
-  version: 0.1.0
-  description: Public HTTP API for the demo and article comments.
+  version: 0.2.0
+  description: Same-origin HTTP API for accounts and public article comments.
 servers:
   - url: /
 paths:
@@ -22,30 +22,187 @@ paths:
                   message:
                     type: string
                     example: Hello World
-  /api/posts/{slug}/comments:
-    parameters:
-      - name: slug
-        in: path
+  /api/auth/register/code:
+    post:
+      operationId: sendCode
+      summary: Send a six-digit registration code
+      requestBody:
         required: true
-        schema:
-          $ref: '#/components/schemas/Slug'
-    get:
-      operationId: listComments
-      summary: List the latest 50 comments, newest first
+        description: One JSON object, at most 16 KiB.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendCode'
+      responses:
+        '204':
+          description: Request accepted. Codes expire after ten minutes.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          $ref: '#/components/responses/MailUnavailable'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/auth/register:
+    post:
+      operationId: register
+      summary: Create an account and consume its verification code
+      requestBody:
+        required: true
+        description: One JSON object, at most 16 KiB.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+      responses:
+        '201':
+          description: Account created. Use the login endpoint to start a session.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/auth/login:
+    post:
+      operationId: login
+      summary: Start a session with an email and password
+      requestBody:
+        required: true
+        description: One JSON object, at most 16 KiB.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
       responses:
         '200':
-          description: A comments array, empty when the post has no comments
+          description: Signed in
+          headers:
+            Set-Cookie:
+              description: Seven-day HttpOnly session cookie.
+              schema:
+                type: string
           content:
             application/json:
               schema:
-                type: object
-                required: [comments]
-                properties:
-                  comments:
-                    type: array
-                    maxItems: 50
-                    items:
-                      $ref: '#/components/schemas/Comment'
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke the current session and clear its cookie
+      responses:
+        '204':
+          description: Signed out, including when the session is already absent.
+          headers:
+            Set-Cookie:
+              description: Clears the session cookie.
+              schema:
+                type: string
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/me:
+    get:
+      operationId: getProfile
+      summary: Read the current account profile
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Current profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    patch:
+      operationId: updateProfile
+      summary: Update the current account profile
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        description: One JSON object, at most 16 KiB.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/posts/{slug}/comments:
+    parameters:
+      - $ref: '#/components/parameters/Slug'
+    get:
+      operationId: listComments
+      summary: List the latest 50 public comments, newest first
+      security:
+        - sessionCookie: []
+        - {}
+      responses:
+        '200':
+          description: Comments for the article
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comments'
         '400':
           $ref: '#/components/responses/BadRequest'
         '500':
@@ -56,21 +213,16 @@ paths:
           $ref: '#/components/responses/Timeout'
     post:
       operationId: createComment
-      summary: Add a comment to an article slug
+      summary: Publish a comment as the signed-in account
+      security:
+        - sessionCookie: []
       requestBody:
         required: true
-        description: One JSON object, up to 16 KiB.
+        description: One JSON object, at most 16 KiB.
         content:
           application/json:
             schema:
-              type: object
-              required: [author, body]
-              additionalProperties: false
-              properties:
-                author:
-                  $ref: '#/components/schemas/CommentAuthor'
-                body:
-                  $ref: '#/components/schemas/CommentBody'
+              $ref: '#/components/schemas/CommentInput'
       responses:
         '201':
           description: Comment created
@@ -80,6 +232,51 @@ paths:
                 $ref: '#/components/schemas/Comment'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+  /api/posts/{slug}/comments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Slug'
+      - $ref: '#/components/parameters/CommentID'
+    patch:
+      operationId: editComment
+      summary: Edit a comment owned by the signed-in account
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        description: One JSON object, at most 16 KiB.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+      responses:
+        '200':
+          description: Comment edited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '413':
           $ref: '#/components/responses/BodyTooLarge'
         '415':
@@ -91,42 +288,147 @@ paths:
         '504':
           $ref: '#/components/responses/Timeout'
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: myblog_session
+  parameters:
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Slug'
+    CommentID:
+      name: id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/CommentID'
   schemas:
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 256
+      description: At most 256 UTF-8 bytes.
+      writeOnly: true
+    Nickname:
+      type: string
+      minLength: 1
+      maxLength: 80
+      description: Nonblank after trimming surrounding whitespace. NUL characters are disallowed.
+    Bio:
+      type: string
+      maxLength: 500
+      description: Plain text. NUL characters are disallowed.
+    SendCode:
+      type: object
+      required: [email]
+      additionalProperties: false
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+    Registration:
+      type: object
+      required: [email, code, password, nickname]
+      additionalProperties: false
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+          writeOnly: true
+        password:
+          $ref: '#/components/schemas/Password'
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+    Credentials:
+      type: object
+      required: [email, password]
+      additionalProperties: false
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          $ref: '#/components/schemas/Password'
+    ProfileInput:
+      type: object
+      required: [nickname]
+      additionalProperties: false
+      properties:
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+        bio:
+          $ref: '#/components/schemas/Bio'
+          default: ''
+    Profile:
+      type: object
+      required: [nickname, bio]
+      properties:
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+        bio:
+          $ref: '#/components/schemas/Bio'
     Slug:
       type: string
       minLength: 1
       maxLength: 120
       pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
-      example: hello-world
-    CommentAuthor:
+      description: The stable comment identifier of the article.
+      example: start-here
+    CommentID:
       type: string
-      minLength: 1
-      maxLength: 80
-      pattern: '^[^\u0000]*[^\s\u0000][^\u0000]*$'
-      description: Nonblank display name, without NUL characters. Surrounding whitespace is trimmed.
+      pattern: '^[1-9][0-9]*$'
+      description: A positive signed 64-bit decimal identifier serialized as text.
     CommentBody:
       type: string
       minLength: 1
       maxLength: 2000
-      pattern: '^[^\u0000]*[^\s\u0000][^\u0000]*$'
-      description: Nonblank plain text, without NUL characters. Surrounding whitespace is trimmed.
+      description: Nonblank plain text. Surrounding whitespace is trimmed. NUL characters are disallowed.
+    CommentInput:
+      type: object
+      required: [body]
+      additionalProperties: false
+      properties:
+        body:
+          $ref: '#/components/schemas/CommentBody'
+    Comments:
+      type: object
+      required: [comments]
+      properties:
+        comments:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/Comment'
     Comment:
       type: object
       required: [id, slug, author, body, createdAt]
       properties:
         id:
-          type: string
-          pattern: '^[1-9][0-9]*$'
-          description: Decimal identifier serialized as text to preserve precision.
+          $ref: '#/components/schemas/CommentID'
         slug:
           $ref: '#/components/schemas/Slug'
         author:
-          $ref: '#/components/schemas/CommentAuthor'
+          $ref: '#/components/schemas/Nickname'
         body:
           $ref: '#/components/schemas/CommentBody'
         createdAt:
           type: string
           format: date-time
+        editedAt:
+          type: string
+          format: date-time
+        canEdit:
+          type: boolean
+          default: false
+          description: Present and true for the signed-in comment owner.
     Error:
       type: object
       required: [code, message]
@@ -137,7 +439,25 @@ components:
           type: string
   responses:
     BadRequest:
-      description: Invalid slug, author, comment body, or JSON.
+      description: Invalid fields, path, JSON, or verification code.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Login is required or the credentials are invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: The browser request originated from another site.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: The signed-in account has no editable comment at this path.
       content:
         application/json:
           schema:
@@ -154,14 +474,26 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    RateLimited:
+      description: The request limit was reached.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     InternalError:
       description: The API could not complete the request.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    MailUnavailable:
+      description: The mail provider could not send the verification code.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     Unavailable:
-      description: The comment service is unavailable.
+      description: A required service or configuration is unavailable.
       content:
         application/json:
           schema:

@@ -1,0 +1,10 @@
+{{- $seen := dict -}}
+{{- range where .RegularPages "Section" "post" -}}
+  {{- if and (not .Params.link) (ne .Params.comments false) -}}
+    {{- $id := partial "myblog/comment-id.html" . -}}
+    {{- if isset $seen $id -}}
+      {{- errorf "comment identifier %q is shared by %s and %s" $id (index $seen $id) .File.Path -}}
+    {{- end -}}
+    {{- $seen = merge $seen (dict $id .File.Path) -}}
+  {{- end -}}
+{{- end -}}

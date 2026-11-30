@@ -15,9 +15,39 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
+				Method:  http.MethodPost,
+				Path:    "/auth/login",
+				Handler: LoginHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/auth/logout",
+				Handler: LogoutHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/auth/register",
+				Handler: RegisterHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/auth/register/code",
+				Handler: SendCodeHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodGet,
 				Path:    "/hello",
 				Handler: HelloHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/me",
+				Handler: GetProfileHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPatch,
+				Path:    "/me",
+				Handler: UpdateProfileHandler(serverCtx),
 			},
 			{
 				Method:  http.MethodGet,
@@ -28,6 +58,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodPost,
 				Path:    "/posts/:slug/comments",
 				Handler: CreateCommentHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPatch,
+				Path:    "/posts/:slug/comments/:id",
+				Handler: EditCommentHandler(serverCtx),
 			},
 		},
 		rest.WithPrefix("/api"),

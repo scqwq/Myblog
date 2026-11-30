@@ -9,12 +9,19 @@ type Comment struct {
 	Author    string `json:"author"`
 	Body      string `json:"body"`
 	CreatedAt string `json:"createdAt"`
+	EditedAt  string `json:"editedAt,omitempty"`
+	CanEdit   bool   `json:"canEdit,omitempty"`
 }
 
 type CreateCommentRequest struct {
-	Slug   string `path:"slug"`
-	Author string `json:"author"`
-	Body   string `json:"body"`
+	Slug string `path:"slug"`
+	Body string `json:"body"`
+}
+
+type EditCommentRequest struct {
+	Slug string `path:"slug"`
+	ID   string `path:"id"`
+	Body string `json:"body"`
 }
 
 type HelloResponse struct {
@@ -27,4 +34,30 @@ type ListCommentsRequest struct {
 
 type ListCommentsResponse struct {
 	Comments []Comment `json:"comments"`
+}
+
+type LoginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type Profile struct {
+	Nickname string `json:"nickname"`
+	Bio      string `json:"bio"`
+}
+
+type RegisterRequest struct {
+	Email    string `json:"email"`
+	Code     string `json:"code"`
+	Password string `json:"password"`
+	Nickname string `json:"nickname"`
+}
+
+type SendCodeRequest struct {
+	Email string `json:"email"`
+}
+
+type UpdateProfileRequest struct {
+	Nickname string `json:"nickname"`
+	Bio      string `json:"bio"`
 }

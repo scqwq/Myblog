@@ -35,6 +35,25 @@ func (r *MemoryComments) Create(ctx context.Context, comment *model.Comment) err
 	return nil
 }
 
+func (r *MemoryComments) Edit(ctx context.Context, slug string, id, userID int64, body string) (*model.Comment, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	comments := r.byPost[slug]
+	for i := range comments {
+		comment := &comments[i]
+		if comment.ID == id && comment.UserID != nil && *comment.UserID == userID {
+			now := time.Now().UTC()
+			comment.Body, comment.EditedAt = body, &now
+			result := *comment
+			return &result, nil
+		}
+	}
+	return nil, model.ErrCommentNotFound
+}
+
 func (r *MemoryComments) ListByPost(ctx context.Context, slug string) ([]model.Comment, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()

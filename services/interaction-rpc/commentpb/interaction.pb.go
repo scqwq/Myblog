@@ -70,6 +70,7 @@ type CreateCommentRequest struct {
 	Slug          string                 `protobuf:"bytes,1,opt,name=slug,proto3" json:"slug,omitempty"`
 	Author        string                 `protobuf:"bytes,2,opt,name=author,proto3" json:"author,omitempty"`
 	Body          string                 `protobuf:"bytes,3,opt,name=body,proto3" json:"body,omitempty"`
+	UserId        int64                  `protobuf:"varint,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -125,6 +126,81 @@ func (x *CreateCommentRequest) GetBody() string {
 	return ""
 }
 
+func (x *CreateCommentRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+type EditCommentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Slug          string                 `protobuf:"bytes,1,opt,name=slug,proto3" json:"slug,omitempty"`
+	Id            int64                  `protobuf:"varint,2,opt,name=id,proto3" json:"id,omitempty"`
+	Body          string                 `protobuf:"bytes,3,opt,name=body,proto3" json:"body,omitempty"`
+	UserId        int64                  `protobuf:"varint,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EditCommentRequest) Reset() {
+	*x = EditCommentRequest{}
+	mi := &file_interaction_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EditCommentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EditCommentRequest) ProtoMessage() {}
+
+func (x *EditCommentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_interaction_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EditCommentRequest.ProtoReflect.Descriptor instead.
+func (*EditCommentRequest) Descriptor() ([]byte, []int) {
+	return file_interaction_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *EditCommentRequest) GetSlug() string {
+	if x != nil {
+		return x.Slug
+	}
+	return ""
+}
+
+func (x *EditCommentRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *EditCommentRequest) GetBody() string {
+	if x != nil {
+		return x.Body
+	}
+	return ""
+}
+
+func (x *EditCommentRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
 type Comment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -132,13 +208,15 @@ type Comment struct {
 	Author        string                 `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
 	Body          string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
 	CreatedAt     string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UserId        int64                  `protobuf:"varint,6,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	EditedAt      string                 `protobuf:"bytes,7,opt,name=edited_at,json=editedAt,proto3" json:"edited_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Comment) Reset() {
 	*x = Comment{}
-	mi := &file_interaction_proto_msgTypes[2]
+	mi := &file_interaction_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -150,7 +228,7 @@ func (x *Comment) String() string {
 func (*Comment) ProtoMessage() {}
 
 func (x *Comment) ProtoReflect() protoreflect.Message {
-	mi := &file_interaction_proto_msgTypes[2]
+	mi := &file_interaction_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -163,7 +241,7 @@ func (x *Comment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Comment.ProtoReflect.Descriptor instead.
 func (*Comment) Descriptor() ([]byte, []int) {
-	return file_interaction_proto_rawDescGZIP(), []int{2}
+	return file_interaction_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Comment) GetId() int64 {
@@ -201,6 +279,20 @@ func (x *Comment) GetCreatedAt() string {
 	return ""
 }
 
+func (x *Comment) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *Comment) GetEditedAt() string {
+	if x != nil {
+		return x.EditedAt
+	}
+	return ""
+}
+
 type ListCommentsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Comments      []*Comment             `protobuf:"bytes,1,rep,name=comments,proto3" json:"comments,omitempty"`
@@ -210,7 +302,7 @@ type ListCommentsResponse struct {
 
 func (x *ListCommentsResponse) Reset() {
 	*x = ListCommentsResponse{}
-	mi := &file_interaction_proto_msgTypes[3]
+	mi := &file_interaction_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -222,7 +314,7 @@ func (x *ListCommentsResponse) String() string {
 func (*ListCommentsResponse) ProtoMessage() {}
 
 func (x *ListCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_interaction_proto_msgTypes[3]
+	mi := &file_interaction_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -235,7 +327,7 @@ func (x *ListCommentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCommentsResponse.ProtoReflect.Descriptor instead.
 func (*ListCommentsResponse) Descriptor() ([]byte, []int) {
-	return file_interaction_proto_rawDescGZIP(), []int{3}
+	return file_interaction_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListCommentsResponse) GetComments() []*Comment {
@@ -251,23 +343,32 @@ const file_interaction_proto_rawDesc = "" +
 	"\n" +
 	"\x11interaction.proto\x12\x10blog.comments.v1\")\n" +
 	"\x13ListCommentsRequest\x12\x12\n" +
-	"\x04slug\x18\x01 \x01(\tR\x04slug\"V\n" +
+	"\x04slug\x18\x01 \x01(\tR\x04slug\"o\n" +
 	"\x14CreateCommentRequest\x12\x12\n" +
 	"\x04slug\x18\x01 \x01(\tR\x04slug\x12\x16\n" +
 	"\x06author\x18\x02 \x01(\tR\x06author\x12\x12\n" +
-	"\x04body\x18\x03 \x01(\tR\x04body\"x\n" +
+	"\x04body\x18\x03 \x01(\tR\x04body\x12\x17\n" +
+	"\auser_id\x18\x04 \x01(\x03R\x06userId\"e\n" +
+	"\x12EditCommentRequest\x12\x12\n" +
+	"\x04slug\x18\x01 \x01(\tR\x04slug\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\x03R\x02id\x12\x12\n" +
+	"\x04body\x18\x03 \x01(\tR\x04body\x12\x17\n" +
+	"\auser_id\x18\x04 \x01(\x03R\x06userId\"\xae\x01\n" +
 	"\aComment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12\x16\n" +
 	"\x06author\x18\x03 \x01(\tR\x06author\x12\x12\n" +
 	"\x04body\x18\x04 \x01(\tR\x04body\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\tR\tcreatedAt\"M\n" +
+	"created_at\x18\x05 \x01(\tR\tcreatedAt\x12\x17\n" +
+	"\auser_id\x18\x06 \x01(\x03R\x06userId\x12\x1b\n" +
+	"\tedited_at\x18\a \x01(\tR\beditedAt\"M\n" +
 	"\x14ListCommentsResponse\x125\n" +
-	"\bcomments\x18\x01 \x03(\v2\x19.blog.comments.v1.CommentR\bcomments2\xc0\x01\n" +
+	"\bcomments\x18\x01 \x03(\v2\x19.blog.comments.v1.CommentR\bcomments2\x90\x02\n" +
 	"\vInteraction\x12]\n" +
 	"\fListComments\x12%.blog.comments.v1.ListCommentsRequest\x1a&.blog.comments.v1.ListCommentsResponse\x12R\n" +
-	"\rCreateComment\x12&.blog.comments.v1.CreateCommentRequest\x1a\x19.blog.comments.v1.CommentB\rZ\v./commentpbb\x06proto3"
+	"\rCreateComment\x12&.blog.comments.v1.CreateCommentRequest\x1a\x19.blog.comments.v1.Comment\x12N\n" +
+	"\vEditComment\x12$.blog.comments.v1.EditCommentRequest\x1a\x19.blog.comments.v1.CommentB\rZ\v./commentpbb\x06proto3"
 
 var (
 	file_interaction_proto_rawDescOnce sync.Once
@@ -281,21 +382,24 @@ func file_interaction_proto_rawDescGZIP() []byte {
 	return file_interaction_proto_rawDescData
 }
 
-var file_interaction_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_interaction_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_interaction_proto_goTypes = []any{
 	(*ListCommentsRequest)(nil),  // 0: blog.comments.v1.ListCommentsRequest
 	(*CreateCommentRequest)(nil), // 1: blog.comments.v1.CreateCommentRequest
-	(*Comment)(nil),              // 2: blog.comments.v1.Comment
-	(*ListCommentsResponse)(nil), // 3: blog.comments.v1.ListCommentsResponse
+	(*EditCommentRequest)(nil),   // 2: blog.comments.v1.EditCommentRequest
+	(*Comment)(nil),              // 3: blog.comments.v1.Comment
+	(*ListCommentsResponse)(nil), // 4: blog.comments.v1.ListCommentsResponse
 }
 var file_interaction_proto_depIdxs = []int32{
-	2, // 0: blog.comments.v1.ListCommentsResponse.comments:type_name -> blog.comments.v1.Comment
+	3, // 0: blog.comments.v1.ListCommentsResponse.comments:type_name -> blog.comments.v1.Comment
 	0, // 1: blog.comments.v1.Interaction.ListComments:input_type -> blog.comments.v1.ListCommentsRequest
 	1, // 2: blog.comments.v1.Interaction.CreateComment:input_type -> blog.comments.v1.CreateCommentRequest
-	3, // 3: blog.comments.v1.Interaction.ListComments:output_type -> blog.comments.v1.ListCommentsResponse
-	2, // 4: blog.comments.v1.Interaction.CreateComment:output_type -> blog.comments.v1.Comment
-	3, // [3:5] is the sub-list for method output_type
-	1, // [1:3] is the sub-list for method input_type
+	2, // 3: blog.comments.v1.Interaction.EditComment:input_type -> blog.comments.v1.EditCommentRequest
+	4, // 4: blog.comments.v1.Interaction.ListComments:output_type -> blog.comments.v1.ListCommentsResponse
+	3, // 5: blog.comments.v1.Interaction.CreateComment:output_type -> blog.comments.v1.Comment
+	3, // 6: blog.comments.v1.Interaction.EditComment:output_type -> blog.comments.v1.Comment
+	4, // [4:7] is the sub-list for method output_type
+	1, // [1:4] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
@@ -312,7 +416,7 @@ func file_interaction_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_interaction_proto_rawDesc), len(file_interaction_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

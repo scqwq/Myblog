@@ -1,0 +1,21 @@
+{{- partialCached "myblog/validate-comment-ids.html" .Site .Site.Language.Lang -}}
+<section id="comments" class="article-inner myblog-panel myblog-comments" data-comments="{{ partial "myblog/comment-id.html" . }}">
+  <h2>评论</h2>
+  <p class="myblog-status" role="status" data-status></p>
+  <noscript><p>开启 JavaScript 后可查看评论。</p></noscript>
+  <p data-guest hidden><a href="{{ "account/" | relLangURL }}" data-comment-login>登录后发表评论</a></p>
+  <form data-comment-form method="post" hidden>
+    <label>发表评论 <textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+    <div class="myblog-actions"><button type="submit">发布</button></div>
+  </form>
+  <div data-comment-list></div>
+  <template data-edit-template>
+    <form method="post">
+      <label>编辑评论 <textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+      <div class="myblog-actions">
+        <button type="submit">保存</button>
+        <button type="button" class="myblog-secondary" data-cancel>取消</button>
+      </div>
+    </form>
+  </template>
+</section>

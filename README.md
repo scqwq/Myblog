@@ -1,6 +1,6 @@
 # Myblog
 
-用 go-zero 搭建的博客后端骨架。Nginx 提供 Hugo 静态页面并将 `/api/` 请求转发给 `blog-api`。评论请求通过 gRPC 交给 `interaction-rpc`，默认由 PostgreSQL 持久化。
+Myblog 使用 Hugo 和 Reimu 生成博客页面。Nginx 提供页面并将 `/api/` 请求转发给 `blog-api`。账号、会话和评论默认保存到 PostgreSQL，评论业务由 `interaction-rpc` 处理。
 
 正式博客页面位于 `web/hugo/`，由 Hugo Extended 和 Reimu 构建。站点配置、新建文章、Windows 预览和 Ubuntu 手动发布见 [静态站点维护](docs/static-site.md)。
 
@@ -21,6 +21,10 @@
 | `COMMENT_RPC_USE_MEMORY` | `false`（默认）使用 PostgreSQL，`true` 使用内存。显式传入 `-memory` 或 `-memory=false` 时，命令行覆盖该值。 |
 | `POSTGRES_DSN` | 本机 Go 的可选 PostgreSQL 连接串。显式写入 DSN 的字段优先。 |
 | `PGHOST`、`PGPORT`、`PGDATABASE`、`PGUSER`、`PGSSLMODE`、`POSTGRES_PASSWORD` | PostgreSQL 的连接字段。可留空 DSN，只填这些字段。 |
+| `BLOG_AUTH_SECRET` | Base64 编码的至少 32 个随机字节。API 和评论 RPC 使用同一个值。 |
+| `BLOG_SMTP_EMAIL`、`BLOG_SMTP_PASSWORD` | QQ 发件邮箱完整地址和 SMTP 授权码。 |
+| `BLOG_SMTP_HOST`、`BLOG_SMTP_PORT` | SMTP 隐式 TLS 地址，默认 `smtp.qq.com:465`。 |
+| `BLOG_COOKIE_SECURE` | 本地 HTTP 使用 `false`，部署至 HTTPS 时设置为 `true`。 |
 | `BLOG_BIND_ADDRESS`、`BLOG_HTTP_PORT`、`BLOG_WEB_DIR` | Compose 的 Nginx 入口地址、主机端口和静态目录。入口默认 `127.0.0.1:8081`。 |
 
 终端中已设置的环境变量优先于 Go 读取的 `.env`。修改 `.env` 后重启对应服务。Compose 内部通过服务名连接数据库，使用 `PGPORT`、`PGDATABASE`、`PGUSER` 和 `POSTGRES_PASSWORD`。本机的 `POSTGRES_DSN` 和 `PGHOST` 供直接运行 Go 使用。
@@ -33,18 +37,21 @@
 | --- | --- |
 | `services/blog-api/blog.api` | goctl 使用的 HTTP 路由和类型定义 |
 | `services/blog-api/internal/handler` | HTTP 参数解析、响应和错误码 |
-| `services/blog-api/internal/logic` | Hello World 和评论 RPC 调用 |
+| `services/blog-api/internal/logic`、`internal/account` | API 业务调用、验证码、密码、会话及 QQ SMTP 发信 |
 | `services/interaction-rpc/interaction.proto` | gRPC 服务和消息定义 |
-| `services/interaction-rpc/internal/logic` | 评论校验和查询、创建流程 |
+| `services/interaction-rpc/internal/logic` | 评论查询、发表、编辑与归属校验 |
 | `services/interaction-rpc/internal/model` | `Comment` 模型和 `CommentRepository` 接口 |
-| `services/interaction-rpc/internal/repository` | PostgreSQL 连接、迁移和 GORM 实现，以及本地测试用的内存实现 |
+| `services/interaction-rpc/internal/repository`、`services/internal/database` | 评论存储实现、共享 PostgreSQL 连接和迁移 |
 | `docs/openapi.yaml` | 对外的 OpenAPI 3.1 HTTP 契约 |
 | [数据库设计](docs/database.md) | 账号、验证码、会话和评论模型及 PostgreSQL 迁移 |
 | `web/public/index.html` | 由 Go 本地托管或由 Nginx 部署的示例页面 |
 | `web/hugo/content/post` 和 `web/hugo/static` | Markdown 文章和静态资源，构建结果在 `web/hugo/public/` |
+| `web/hugo/layouts/account/`、`layouts/_partials/myblog/`、`assets/myblog/dynamic.*` | 账号页面、文章评论区、交互和样式 |
 | `deploy/nginx` 和 `compose.yaml` | Nginx 路由、镜像构建、服务网络和数据库数据卷 |
 
-## 部署阶段用 Docker Compose 运行
+## 现有 Docker Compose 示例
+
+账号和评论的整站验收使用上面的原生启动方式。现有 Compose 配置用于静态页和 API 连通性演示。
 
 需要 Docker Engine 或 Docker Desktop，以及 Compose。进入本项目根目录，把 `.env.example` 复制为 `.env`，给 `POSTGRES_PASSWORD` 设置一个密码。Windows PowerShell 可以用 `Copy-Item .env.example .env`，Ubuntu 可以用 `cp .env.example .env`。
 
@@ -59,25 +66,23 @@ docker compose ps
 | --- | --- |
 | `GET /` | 浏览器 → Nginx → `web/public/index.html` |
 | `GET /api/hello` | 浏览器 → Nginx → `blog-api` |
-| 评论接口 | 浏览器 → Nginx → `blog-api` → gRPC → `interaction-rpc` → PostgreSQL |
+| 公开评论读取 | 浏览器 → Nginx → `blog-api` → gRPC → `interaction-rpc` → PostgreSQL |
 
 如果入口端口被占用，在 `.env` 中修改 `BLOG_HTTP_PORT`。Compose 默认把网站绑定到服务器本机。部署到 Ubuntu 后，可以用 SSH 端口转发先验证，也可以通过 `BLOG_BIND_ADDRESS` 和 `BLOG_HTTP_PORT` 配置对外入口。Ubuntu 上若当前用户需要管理员权限才能访问 Docker，请在命令前加 `sudo`。
 
 服务在后台运行，关掉终端后继续运行。用 `docker compose stop blog-api` 和 `docker compose start blog-api` 停启单个服务。四个服务都使用 `unless-stopped`。PostgreSQL 数据保存在 `postgres-data` 数据卷中。
 
-## 验证评论接口
+## 验证账号和评论
 
-在本机测试库联调时，用 PowerShell 执行下面的命令。POST 在独立的测试 slug 下创建评论，GET 读取这条评论。保留该终端，重启 RPC 后再执行最后一行，确认同一个评论 ID 仍能读到。使用 Compose 时，端口换成 `BLOG_HTTP_PORT`。
+1. 在 QQ 邮箱设置中开启 SMTP 并生成客户端授权码。在 Myblog 的 `.env` 填 `BLOG_SMTP_EMAIL` 和 `BLOG_SMTP_PASSWORD`。授权码只填在运行环境。SMTP 地址和端口见 [腾讯云邮件配置表](https://intl.cloud.tencent.com/zh/document/product/1266/71700)。
+2. 如果 `BLOG_AUTH_SECRET` 尚未设置，可在 PowerShell 执行 `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`，把结果写入 `.env`。安装用 Windows PowerShell 5.1 时，改用 `$key = New-Object byte[] 32; $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($key); $rng.Dispose(); [Convert]::ToBase64String($key)`。
+3. 启动 PostgreSQL，从工作区根目录运行 `.\start-local.cmd`。若 Nginx 已启动，先运行 `.\stop-nginx.cmd`。自定义 Nginx 配置时，`/api/` 应用 `proxy_set_header Host $http_host;` 保留浏览器请求的主机和端口。
+4. 打开 [账号页](http://127.0.0.1:25959/account/)。申请验证码，完成注册，登录并保存昵称、简介。打开 [示例文章](http://127.0.0.1:25959/post/start-here/#comments)，发表并编辑一条测试评论。
+5. 退出或打开无痕窗口，确认能读到评论。用第二个测试账号登录，确认无法编辑第一账号的评论。重启两个 Go 服务后，确认资料与评论仍然可读。
 
-```powershell
-$slug = 'local-check-' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$url = "http://127.0.0.1:25959/api/posts/$slug/comments"
-$body = @{ author = 'Reader'; body = 'Hello from Myblog' } | ConvertTo-Json -Compress
-Invoke-RestMethod -Method Post -Uri $url -ContentType 'application/json' -Body $body
-Invoke-RestMethod -Method Get -Uri $url
-```
+接口见 [OpenAPI](docs/openapi.yaml)。直接调试接口时，登录返回 Cookie，发评正文只需 `{"body":"测试评论"}`。公开列表返回最近 50 条评论，编辑的路径包含同一文章标识和评论 ID。
 
-POST 成功返回 `201`，GET 返回该 slug 最近的 50 条评论。使用 PostgreSQL 时，RPC 启动会创建评论表和索引。当前骨架按 slug 存取评论，暂时允许匿名提交，也未连接文章清单来检查 slug 是否存在。
+`go test ./...` 运行常规检查。若需要验证实库中的验证码过期、重用、并发注册和会话撤销，可用 `BLOG_TEST_POSTGRES_DSN` 指定允许建 schema 的 PostgreSQL 连接串，再运行 `go test ./services/blog-api/internal/account -run TestPostgresAccountLifecycle -v`。测试使用独立临时 schema，发信使用测试替身。
 
 ## 直接运行 Go 服务并连接本机 PostgreSQL
 
