@@ -32,3 +32,18 @@ func Port(key string, fallback int) (int, error) {
 	}
 	return port, nil
 }
+
+func Bool(key string, fallback bool) (bool, error) {
+	value, set := os.LookupEnv(key)
+	if !set {
+		return fallback, nil
+	}
+	switch value {
+	case "true":
+		return true, nil
+	case "false":
+		return false, nil
+	default:
+		return false, fmt.Errorf("%s must be true or false", key)
+	}
+}

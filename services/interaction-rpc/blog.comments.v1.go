@@ -33,6 +33,20 @@ func main() {
 	if err := appenv.Load(); err != nil {
 		log.Fatal(err)
 	}
+	memoryFlagSet := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "memory" {
+			memoryFlagSet = true
+		}
+	})
+	memory := *useMemory
+	if !memoryFlagSet {
+		var err error
+		memory, err = appenv.Bool("COMMENT_RPC_USE_MEMORY", false)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
 
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
@@ -50,7 +64,7 @@ func main() {
 		c.ListenOn = net.JoinHostPort(host, strconv.Itoa(rpcPort))
 	}
 	var comments model.CommentRepository
-	if *useMemory {
+	if memory {
 		log.Print("Using in-memory comments for local development")
 		comments = repository.NewMemoryComments()
 	} else {
@@ -67,6 +81,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
+		log.Print("Using PostgreSQL for comments")
 		defer closeDB()
 		comments = postgresComments
 	}

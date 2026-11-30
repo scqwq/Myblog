@@ -65,7 +65,7 @@ comment_id: my-note
 ..\..\..\scqwq.github.io\hugo.exe --minify --cleanDestinationDir --baseURL http://127.0.0.1:25959/
 ```
 
-工作区根目录的 `start-nginx.cmd` 使用 `nginx-1.31.10/conf/myblog.conf`，站点入口是 [http://127.0.0.1:25959/](http://127.0.0.1:25959/)。如果 Nginx 在修改前已经启动，用 `stop-nginx.cmd` 停止后再启动。要同时验证 API，按原有方式运行 `start-rpc.cmd` 和 `start-api.cmd`，并核对 `.env` 的 `BLOG_API_PORT` 与 Nginx 的 `proxy_pass` 端口。静态页面由 Nginx 直接从 `web/hugo/public/` 读取。
+工作区根目录的 `start-nginx.cmd` 使用 `nginx-1.31.10/conf/myblog.conf`，站点入口是 [http://127.0.0.1:25959/](http://127.0.0.1:25959/)。静态页面由 Nginx 直接从 `web/hugo/public/` 读取。若修改了 Nginx 配置，用 `stop-nginx.cmd` 停止后再启动。整站联调时，先启动 PostgreSQL，再按 [README](../README.md) 运行 `start-local.cmd`。
 
 ## Ubuntu 手动发布
 

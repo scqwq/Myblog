@@ -1,26 +1,16 @@
 # Myblog
 
-用 go-zero 搭建的博客后端骨架。浏览器通过 HTTP 调用 `blog-api`，评论请求通过 gRPC 交给 `interaction-rpc`。本地可以用 Go 直接提供示例页，并在内存里保存评论。部署时由 Nginx 提供静态页面，评论由 PostgreSQL 持久化。
+用 go-zero 搭建的博客后端骨架。Nginx 提供 Hugo 静态页面并将 `/api/` 请求转发给 `blog-api`。评论请求通过 gRPC 交给 `interaction-rpc`，默认由 PostgreSQL 持久化。
 
 正式博客页面位于 `web/hugo/`，由 Hugo Extended 和 Reimu 构建。站点配置、新建文章、Windows 预览和 Ubuntu 手动发布见 [静态站点维护](docs/static-site.md)。
 
-## 本地启动（只用 Go）
+## Windows 本地联调
 
-安装 Go 1.25 或更新版本。两个服务从项目根目录启动时自动读取 `.env`。新环境可把 `.env.example` 复制为 `.env`。Mock 模式下可留空数据库密码。从项目根目录打开两个 PowerShell 终端，分别运行：
+安装 Go 1.25 或更新版本。Go 服务从 Myblog 项目根目录启动时读取 `.env`。新环境可由 `.env.example` 创建 `.env`，填入已存在的 PostgreSQL 数据库和账号，或填写 `POSTGRES_DSN`。本机 Windows Nginx 配置要求 `BLOG_API_PORT=8259`。
 
-```powershell
-# 终端一：启动评论 RPC，使用内存仓储
-go run ./services/interaction-rpc -f ./services/interaction-rpc/etc/blog.comments.v1.yaml -memory
-```
+先启动本机 PostgreSQL，再从工作区根目录 `D:\moresoftware\server\blog` 运行 `.\Myblog\scripts\windows\start-local.cmd`。本机也可以运行原有入口 `.\start-local.cmd`。脚本使用同级参考仓库的 Hugo 和工作区的 `start-nginx.cmd`、`start-api.cmd`，构建页面、启动 Nginx，并为 RPC 和 HTTP API 分别打开终端。Nginx 已启动时，可单独用 `start-rpc.cmd` 和 `start-api.cmd` 启动或重启 Go 服务。
 
-```powershell
-# 终端二：启动 HTTP API，并直接托管示例首页
-go run ./services/blog-api -f ./services/blog-api/etc/blog-api.yaml -web ./web/public/index.html
-```
-
-打开 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)。`blog-api` 直接返回首页，页面里的 `fetch('/api/hello')` 走同一个端口。下面的评论接口测试也适用于这种启动方式。内存仓储实现了和 PostgreSQL 仓储相同的 `CommentRepository` 接口，评论依然经过真实的 gRPC 调用。重启评论 RPC 后，测试评论会清空。
-
-需要联调真实数据库时，填写 `.env` 的数据库配置并去掉 `-memory`。各终端用 Ctrl+C 停止对应服务。
+打开 [首页](http://127.0.0.1:25959/) 和 [API 检查](http://127.0.0.1:25959/api/hello)。若需要短期使用内存保存评论，把 `COMMENT_RPC_USE_MEMORY` 改为 `true` 后重启 RPC。此时页面和接口仍经过 Nginx，评论在 RPC 重启后清空。各 Go 服务用 Ctrl+C 停止，Nginx 用 `stop-nginx.cmd` 停止。
 
 ## 环境配置
 
@@ -28,6 +18,7 @@ go run ./services/blog-api -f ./services/blog-api/etc/blog-api.yaml -web ./web/p
 | --- | --- |
 | `BLOG_API_HOST`、`BLOG_API_PORT` | 本机 Go HTTP 监听地址和端口，默认 `127.0.0.1:8080`。 |
 | `COMMENT_RPC_PORT` | 同时设置本机 RPC 监听端口和 HTTP 服务的 RPC 目标端口，默认 `9000`。已有的 `COMMENT_RPC_LISTEN` 和 `COMMENT_RPC_ENDPOINT` 可分别覆盖完整地址。 |
+| `COMMENT_RPC_USE_MEMORY` | `false`（默认）使用 PostgreSQL，`true` 使用内存。显式传入 `-memory` 或 `-memory=false` 时，命令行覆盖该值。 |
 | `POSTGRES_DSN` | 本机 Go 的可选 PostgreSQL 连接串。显式写入 DSN 的字段优先。 |
 | `PGHOST`、`PGPORT`、`PGDATABASE`、`PGUSER`、`PGSSLMODE`、`POSTGRES_PASSWORD` | PostgreSQL 的连接字段。可留空 DSN，只填这些字段。 |
 | `BLOG_BIND_ADDRESS`、`BLOG_HTTP_PORT`、`BLOG_WEB_DIR` | Compose 的 Nginx 入口地址、主机端口和静态目录。入口默认 `127.0.0.1:8081`。 |
@@ -76,10 +67,11 @@ docker compose ps
 
 ## 验证评论接口
 
-在 PowerShell 执行下面的命令。第一次调用创建测试评论，第二次读取同一篇文章的评论。使用 Compose 时，把地址换成 Nginx 的入口。
+在本机测试库联调时，用 PowerShell 执行下面的命令。POST 在独立的测试 slug 下创建评论，GET 读取这条评论。保留该终端，重启 RPC 后再执行最后一行，确认同一个评论 ID 仍能读到。使用 Compose 时，端口换成 `BLOG_HTTP_PORT`。
 
 ```powershell
-$url = 'http://127.0.0.1:8080/api/posts/hello-world/comments'
+$slug = 'local-check-' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+$url = "http://127.0.0.1:25959/api/posts/$slug/comments"
 $body = @{ author = 'Reader'; body = 'Hello from Myblog' } | ConvertTo-Json -Compress
 Invoke-RestMethod -Method Post -Uri $url -ContentType 'application/json' -Body $body
 Invoke-RestMethod -Method Get -Uri $url
@@ -89,14 +81,14 @@ POST 成功返回 `201`，GET 返回该 slug 最近的 50 条评论。使用 Pos
 
 ## 直接运行 Go 服务并连接本机 PostgreSQL
 
-先启动本机 PostgreSQL，在 `.env` 填写已存在的数据库、用户和密码，或填写 `POSTGRES_DSN`。然后从项目根目录在两个终端运行。
+先启动本机 PostgreSQL，在 `.env` 配好连接并设 `COMMENT_RPC_USE_MEMORY=false`。然后从项目根目录在两个终端运行。Hugo 页面仍由 Nginx 提供。
 
 ```powershell
 # 终端一。加载 .env 并启动使用 PostgreSQL 的评论服务。
 go run ./services/interaction-rpc -f ./services/interaction-rpc/etc/blog.comments.v1.yaml
 
-# 终端二。用 Go 同时提供本地示例页和 HTTP API。
-go run ./services/blog-api -f ./services/blog-api/etc/blog-api.yaml -web ./web/public/index.html
+# 终端二。启动 HTTP API。
+go run ./services/blog-api -f ./services/blog-api/etc/blog-api.yaml
 ```
 
 ## 修改接口
