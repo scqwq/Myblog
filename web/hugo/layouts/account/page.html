@@ -33,5 +33,10 @@
       <button type="button" class="myblog-secondary" data-logout>退出登录</button>
     </div>
   </form>
+  <form class="myblog-avatar-form" data-avatar-form method="post" enctype="multipart/form-data" hidden>
+    <img data-profile-avatar src="{{ "avatar/reimu.png" | relURL }}" alt="" width="64" height="64">
+    <label>头像 <input type="file" name="avatar" accept="image/png,image/jpeg" required></label>
+    <button type="submit">上传头像</button>
+  </form>
 </section>
 {{- end -}}

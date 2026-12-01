@@ -187,6 +187,125 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /api/me/appearance:
+    patch:
+      operationId: updateAppearance
+      summary: Save selected appearance preferences for the signed-in account
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/AppearanceFields'
+                - minProperties: 1
+      responses:
+        '200':
+          description: Saved appearance preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appearance'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/me/avatar:
+    post:
+      operationId: uploadAvatar
+      summary: Replace the signed-in account's avatar
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [avatar]
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+                  description: One PNG or JPEG up to 900 KiB and 4096 pixels per side.
+      responses:
+        '200':
+          description: New avatar URL
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [avatarUrl]
+                properties:
+                  avatarUrl:
+                    $ref: '#/components/schemas/AvatarURL'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/avatars/{key}:
+    get:
+      operationId: getAvatar
+      summary: Read a public avatar image
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9a-f]{32}$'
+      responses:
+        '200':
+          description: Avatar PNG
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Avatar unavailable
+  /api/site/owner:
+    get:
+      operationId: getOwner
+      summary: Read the blog owner's public profile
+      responses:
+        '200':
+          description: Public display fields or an empty object before an owner is assigned.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nickname:
+                    $ref: '#/components/schemas/Nickname'
+                  bio:
+                    $ref: '#/components/schemas/Bio'
+                  avatarUrl:
+                    $ref: '#/components/schemas/AvatarURL'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/posts/{slug}/comments:
     parameters:
       - $ref: '#/components/parameters/Slug'
@@ -369,12 +488,38 @@ components:
           default: ''
     Profile:
       type: object
-      required: [nickname, bio]
+      required: [nickname, bio, isAdmin]
       properties:
         nickname:
           $ref: '#/components/schemas/Nickname'
         bio:
           $ref: '#/components/schemas/Bio'
+        avatarUrl:
+          $ref: '#/components/schemas/AvatarURL'
+        isAdmin:
+          type: boolean
+        appearance:
+          $ref: '#/components/schemas/Appearance'
+    AvatarURL:
+      type: string
+      pattern: '^/api/avatars/[0-9a-f]{32}$'
+    AppearanceFields:
+      type: object
+      additionalProperties: false
+      properties:
+        colorMode:
+          type: string
+          enum: ['auto', 'true', 'false']
+        font:
+          type: string
+          enum: [system, sans, serif]
+        readingTheme:
+          type: string
+          enum: [cyberpunk, reimu, paper, focus]
+    Appearance:
+      allOf:
+        - $ref: '#/components/schemas/AppearanceFields'
+        - required: [colorMode, font, readingTheme]
     Slug:
       type: string
       minLength: 1

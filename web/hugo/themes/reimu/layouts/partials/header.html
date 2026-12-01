@@ -1,5 +1,7 @@
 {{- $params := .Site.Params -}}
-<div id="header-nav">
+<div id="header-nav" class="myblog-header-nav">
+  {{- partial "myblog/account-link.html" . -}}
+  <div class="myblog-nav-center">
   <nav id="main-nav" aria-label="Primary navigation">
     {{- range .Site.Params.menu -}}
       <a class="main-nav-link-wrap" href="{{ .url | relLangURL }}">
@@ -102,6 +104,7 @@
       </script>
     </nav>
   {{- end -}}
+  </div>
   {{- if .Site.Params.triangle_badge.enable -}}
     <a href="{{ .Site.Params.triangle_badge.link }}" class="triangle-badge" title="{{ .Site.Params.triangle_badge.icon }}" target="_blank" rel="noopener nofollow noreferrer">
       <div class="icon icon-{{ .Site.Params.triangle_badge.icon }} triangle-badge-icon"></div>

@@ -25,6 +25,8 @@ func writeAccountError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, account.ErrEmail), errors.Is(err, account.ErrPassword), errors.Is(err, account.ErrProfile):
 		writeError(w, r, http.StatusBadRequest, "invalid_account_request", err.Error())
+	case errors.Is(err, account.ErrAppearance):
+		writeError(w, r, http.StatusBadRequest, "invalid_appearance", err.Error())
 	case errors.Is(err, account.ErrCode):
 		writeError(w, r, http.StatusBadRequest, "invalid_verification_code", err.Error())
 	case errors.Is(err, account.ErrSession):

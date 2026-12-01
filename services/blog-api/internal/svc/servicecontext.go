@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/scqwq/myblog/services/blog-api/internal/account"
+	"github.com/scqwq/myblog/services/blog-api/internal/avatar"
 	"github.com/scqwq/myblog/services/interaction-rpc/interaction"
 	"google.golang.org/grpc/metadata"
 )
@@ -11,6 +12,7 @@ import (
 type ServiceContext struct {
 	Comments        interaction.Interaction
 	Accounts        *account.Service
+	Avatars         avatar.Store
 	SecureCookie    bool
 	CommentWriteKey string
 }

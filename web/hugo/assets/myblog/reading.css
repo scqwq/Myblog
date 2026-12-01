@@ -37,6 +37,9 @@
   align-items: center;
 }
 
+.reading-settings-status { font-size: 0.875rem; }
+.reading-settings-status:empty { display: none; }
+
 .reading-settings-panel select {
   min-width: 0;
   font: inherit;

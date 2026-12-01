@@ -241,7 +241,8 @@ func (s *Service) User(ctx context.Context, token string) (*model.User, error) {
 		return nil, ErrSession
 	}
 	var user model.User
-	err := s.db.WithContext(ctx).Model(&model.User{}).Select("users.id", "users.nickname", "users.bio").
+	err := s.db.WithContext(ctx).Model(&model.User{}).
+		Select("users.id", "users.nickname", "users.bio", "users.avatar_key", "users.is_admin").
 		Joins("JOIN sessions ON sessions.user_id = users.id").
 		Where("sessions.token_digest = ? AND sessions.revoked_at IS NULL AND sessions.expires_at > CURRENT_TIMESTAMP", tokenDigest(token)).
 		Take(&user).Error
@@ -266,13 +267,14 @@ func (s *Service) UpdateProfile(ctx context.Context, userID int64, nickname, bio
 		return nil, err
 	}
 	user := model.User{ID: userID}
-	result := s.db.WithContext(ctx).Model(&user).Updates(map[string]any{"nickname": nickname, "bio": bio})
+	result := s.db.WithContext(ctx).Model(&user).
+		Clauses(clause.Returning{Columns: []clause.Column{{Name: "nickname"}, {Name: "bio"}, {Name: "avatar_key"}, {Name: "is_admin"}}}).
+		Updates(map[string]any{"nickname": nickname, "bio": bio})
 	if result.Error != nil {
 		return nil, result.Error
 	}
 	if result.RowsAffected == 0 {
 		return nil, ErrSession
 	}
-	user.Nickname, user.Bio = nickname, bio
 	return &user, nil
 }

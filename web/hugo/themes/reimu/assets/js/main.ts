@@ -85,17 +85,19 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
   const modes = ["auto", "false", "true"];
   let currentMode = "auto";
 
-  function setTheme(config: string) {
+  function setTheme(config: string, remember = true) {
     if (!modes.includes(config)) return;
     currentMode = config;
     const isDark = config === "true" || (config === "auto" && osMode.matches);
 
     document.documentElement.dataset.theme = isDark ? "dark" : "light";
     document.documentElement.dataset.themePreference = config;
-    try {
-      localStorage.setItem("dark_mode", config);
-    } catch {
-      // A blocked storage API does not prevent switching on the current page.
+    if (remember) {
+      try {
+        localStorage.setItem("dark_mode", config);
+      } catch {
+        // A blocked storage API does not prevent switching on the current page.
+      }
     }
 
     themeButton.id = `nav-${
@@ -120,13 +122,13 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
     // The site default still applies when browser storage is unavailable.
   }
   const defaultMode = document.documentElement.dataset.themeMode;
-  setTheme([savedMode, defaultMode].find(mode => mode && modes.includes(mode)) ?? "auto");
+  setTheme([savedMode, defaultMode].find(mode => mode && modes.includes(mode)) ?? "auto", false);
 
   osMode.addEventListener("change", () => {
-    if (currentMode === "auto") setTheme(currentMode);
+    if (currentMode === "auto") setTheme(currentMode, false);
   });
   document.body.addEventListener("myblog:theme-preference", (event) => {
-    setTheme((event as CustomEvent<string>).detail);
+    setTheme((event as CustomEvent<string>).detail, false);
   });
 
   themeButton.addEventListener(

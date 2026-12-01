@@ -9,7 +9,16 @@ type User struct {
 	PasswordHash    string `json:"-"`
 	Nickname        string
 	Bio             string
+	AvatarKey       string `json:"-"`
+	IsAdmin         bool   `json:"-"`
 	EmailVerifiedAt time.Time
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
+}
+
+type AppearancePreference struct {
+	UserID       int64 `gorm:"primaryKey"`
+	ColorMode    string
+	Font         string
+	ReadingTheme string
 }

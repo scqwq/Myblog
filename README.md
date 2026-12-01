@@ -84,6 +84,21 @@ docker compose ps
 
 `go test ./...` 运行常规检查。若需要验证实库中的验证码过期、重用、并发注册和会话撤销，可用 `BLOG_TEST_POSTGRES_DSN` 指定允许建 schema 的 PostgreSQL 连接串，再运行 `go test ./services/blog-api/internal/account -run TestPostgresAccountLifecycle -v`。测试使用独立临时 schema，发信使用测试替身。
 
+## 设置站主
+
+先通过网站注册并验证自己的邮箱。登录服务器，在 Myblog 根目录执行以下命令。
+
+```sh
+sh scripts/admin.sh set-password
+sh scripts/admin.sh
+```
+
+第一条命令设置或更换独立的运维口令。只将加盐哈希保存在 Git 忽略的 `.myblog-admin-password` 中。第二条命令提示输入注册邮箱、运维口令和确认。已有其他站主时，使用 `sh scripts/admin.sh transfer` 显式转移。Windows 对应入口为 `scripts\windows\admin.cmd`，参数相同。
+
+运维命令读取站点的数据库配置，要求 PostgreSQL 可用。服务器如果只部署二进制，可预先运行 `go build -o bin/myblog-admin ./services/blog-api/cmd/myblog-admin`。网页登录继续使用账号密码。站主在账号页修改的昵称、简介和头像会显示在首页右侧。
+
+头像默认保存到 `var/avatars/`。生产环境可用 `BLOG_AVATAR_DIR` 指定 Go API 可写的持久化目录，备份时同时保存目录和数据库。
+
 ## 直接运行 Go 服务并连接本机 PostgreSQL
 
 先启动本机 PostgreSQL，在 `.env` 配好连接并设 `COMMENT_RPC_USE_MEMORY=false`。然后从项目根目录在两个终端运行。Hugo 页面仍由 Nginx 提供。

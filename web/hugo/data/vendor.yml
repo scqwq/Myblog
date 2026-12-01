@@ -42,8 +42,8 @@ js:
     src: webcache|@reimujs/instantsearch.js@4.57.0-beta.1/dist/instantsearch.production.min.js
     integrity: sha384-aagKMe8nkqaP2DYQc8kkYOL5l+M5Q2WH/Uhr4teOh0Ybp0RZj0kUSDm45qPikMjK
   pace:
-    src: webcache|pace-js@1.2.4/pace.min.js
-    integrity: sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8
+    src: local|pace-js@1.2.4/pace.min.js
+    integrity: sha384-3AV0rb+r0u3wU8c2ADdv6Sfu9AA5Hqdmuoql06UasJjbpU1kC98OYyjCXN014rRl
   mermaid:
     src: webcache|mermaid@11.12.0/dist/mermaid.min.js
     integrity: sha384-o+g/BxPwhi0C3RK7oQBxQuNimeafQ3GE/ST4iT2BxVI4Wzt60SH4pq9iXVYujjaS
@@ -75,7 +75,7 @@ js:
     src: local|katex@0.16.24/dist/contrib/auto-render.min.js
     integrity: sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh
   mathjax:
-    src: webcache|mathjax@3.2.2/es5/tex-mml-chtml.js
+    src: local|mathjax@3.2.2/es5/tex-mml-chtml.js
     integrity: sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei
   aplayer:
     src: webcache|aplayer@1.10.1/dist/APlayer.min.js
@@ -128,8 +128,8 @@ css:
       - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/v4-font-face.min.css
         integrity: sha384-UlkrhOIvZxJFd4MElSUp7ow6/RUeYKi/orfCZIRRiOENFuQPIAA3T3HjYfmBRhNq
   aos:
-    src: webcache|@reimujs/aos@0.1.2/dist/aos.css
-    integrity: sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa
+    src: local|@reimujs/aos@0.1.0/dist/aos.css
+    integrity: sha384-4NN3fZ5AokFyHuoihl7A9qWaCt+HsAtOaUsXwJGRb4/SMBtFr2vcNSHR5E8dg0Wk
   aplayer:
     src: webcache|aplayer@1.10.1/dist/APlayer.min.css
     integrity: sha384-tLMkTWh2pfXNWGFlUS0w1TFtRG5xZ9lPWFOooj+vDDLIL+xBGQU/voDBY5XE2lVh

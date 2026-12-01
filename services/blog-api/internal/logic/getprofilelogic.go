@@ -21,5 +21,11 @@ func (l *GetProfileLogic) GetProfile(token string) (*types.Profile, error) {
 	if err != nil {
 		return nil, err
 	}
-	return profileOf(user), nil
+	preference, err := l.svcCtx.Accounts.Appearance(l.ctx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	profile := profileOf(user)
+	profile.Appearance = appearanceOf(preference)
+	return profile, nil
 }

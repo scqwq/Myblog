@@ -1,9 +1,9 @@
 # 站点外观与文章列表
-author: Myblog
-description: 技术笔记与个人文章
+author: scqwq
+description: lets do it again...
 mainSections: [post]
-banner: images/banner-800w.webp
-avatar: reimu.png
+banner: images/banner.jpg
+avatar: avatar.jpg
 toc: true
 
 menu:
@@ -19,9 +19,20 @@ menu:
   - name: tags
     url: tags/
     icon: false
-  - name: account
-    url: account/
-    icon: false
+
+sidebar_menu:
+  - name: home
+    url: ""
+  - name: archives
+    url: archives/
+  - name: about
+    url: about/
+  - name: friend
+    url: friend/
+
+social:
+  github: https://github.com/scqwq
+  qq: /2593335313/
 
 paginate:
   post: 10
@@ -37,23 +48,61 @@ dark_mode:
   enable: auto
 
 reading:
-  # font 可选 system、sans、serif。theme 可选 reimu、paper、focus。
+  # font 可选 system、sans、serif。theme 可选 cyberpunk、reimu、paper、focus。
   font: system
-  theme: reimu
+  theme: cyberpunk
 
 font:
-  enable: false
+  enable: true
+  article:
+    - Mulish
+    - Noto Serif SC
+  code:
+
+local_font:
+  article:
+    - "-apple-system"
+    - PingFang SC
+    - Microsoft YaHei
+    - sans-serif
+  code:
+    - Menlo
+    - Monaco
+    - Consolas
+    - monospace
 footer:
   since: 2026
-  count: false
+  count: true
   busuanzi: false
 preloader:
-  enable: false
+  enable: true
 animation:
-  enable: false
+  enable: true
 pace:
-  enable: false
+  enable: true
 firework:
   enable: false
 comment:
   enable: false
+
+math:
+  katex:
+    enable: false
+  mathjax:
+    enable: true
+    options:
+      - tex:
+          tags: ams
+          useLabelIds: true
+          inlineMath: [['$', '$'], ['\(', '\)']]
+          displayMath: [['$$', '$$'], ['\[', '\]']]
+          processEscapes: true
+          processEnvironments: true
+          autoload: {color: [], colorv2: [color]}
+          packages: {'[+]': [noerrors]}
+        options:
+          skipHtmlTags: [script, noscript, style, textarea, pre, code]
+          ignoreHtmlClass: tex2jax_ignore
+          processHtmlClass: tex2jax_process
+        loader:
+          load: ['input/asciimath', '[tex]/noerrors']

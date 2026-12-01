@@ -5,15 +5,16 @@
 {{- if and (reflect.IsMap $params.sidebar) (isset $params.sidebar "menu") -}}
   {{- $showMenu = $params.sidebar.menu -}}
 {{- end -}}
-<div class="sidebar-author">
+<div class="sidebar-author" data-owner-profile>
   <img
     data-src="{{ "avatar/" | relURL }}{{ $params.avatar }}"
     data-sizes="auto"
     alt="{{ $params.author }}"
     class="lazyload"
+    data-owner-avatar
   />
-  <div class="sidebar-author-name">{{ $params.author }}</div>
-  <div class="sidebar-description">{{ $params.description }}</div>
+  <div class="sidebar-author-name" data-owner-name>{{ $params.author }}</div>
+  <div class="sidebar-description" data-owner-bio>{{ $params.description }}</div>
 </div>
 <div class="sidebar-state">
   <div class="sidebar-state-article">
@@ -61,7 +62,7 @@
 </div>
 {{- if or $showMenu $mobile -}}
 <div class="sidebar-menu">
-  {{- range $params.menu -}}
+  {{- range (default $params.menu $params.sidebar_menu) -}}
     <div class="sidebar-menu-link-wrap">
       <a
         class="sidebar-menu-link-dummy"

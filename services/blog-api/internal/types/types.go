@@ -3,6 +3,20 @@
 
 package types
 
+type Appearance struct {
+	ColorMode    string `json:"colorMode"`
+	Font         string `json:"font"`
+	ReadingTheme string `json:"readingTheme"`
+}
+
+type AvatarPath struct {
+	Key string `path:"key"`
+}
+
+type AvatarResponse struct {
+	AvatarURL string `json:"avatarUrl"`
+}
+
 type Comment struct {
 	ID        string `json:"id"`
 	Slug      string `json:"slug"`
@@ -41,9 +55,18 @@ type LoginRequest struct {
 	Password string `json:"password"`
 }
 
+type OwnerProfile struct {
+	Nickname  string `json:"nickname,omitempty"`
+	Bio       string `json:"bio,omitempty"`
+	AvatarURL string `json:"avatarUrl,omitempty"`
+}
+
 type Profile struct {
-	Nickname string `json:"nickname"`
-	Bio      string `json:"bio"`
+	Nickname   string      `json:"nickname"`
+	Bio        string      `json:"bio"`
+	AvatarURL  string      `json:"avatarUrl,omitempty"`
+	IsAdmin    bool        `json:"isAdmin"`
+	Appearance *Appearance `json:"appearance,omitempty"`
 }
 
 type RegisterRequest struct {
@@ -55,6 +78,12 @@ type RegisterRequest struct {
 
 type SendCodeRequest struct {
 	Email string `json:"email"`
+}
+
+type UpdateAppearanceRequest struct {
+	ColorMode    *string `json:"colorMode,optional"`
+	Font         *string `json:"font,optional"`
+	ReadingTheme *string `json:"readingTheme,optional"`
 }
 
 type UpdateProfileRequest struct {

@@ -1,4 +1,7 @@
 .env
+/.myblog-admin-password
+/.myblog-admin-password-*
+/var/avatars/
 bin/
 web/hugo/public/
 web/hugo/resources/_gen/

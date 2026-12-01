@@ -168,7 +168,7 @@
     transform: translateY(-50%);
     width: 90%;
     height: 6px;
-    background: var(--neon-pink);
+    background: var(--neon-pink, var(--color-link));
     border-radius: 6px;
     box-shadow: 0 0 8px rgba(217, 74, 134, 0.5);
   }

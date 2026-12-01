@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/scqwq/myblog/services/blog-api/internal/account"
+	"github.com/scqwq/myblog/services/blog-api/internal/avatar"
 	"github.com/scqwq/myblog/services/blog-api/internal/config"
 	"github.com/scqwq/myblog/services/blog-api/internal/handler"
 	"github.com/scqwq/myblog/services/blog-api/internal/svc"
@@ -74,8 +75,13 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	avatarDir := os.Getenv("BLOG_AVATAR_DIR")
+	if avatarDir == "" {
+		avatarDir = "var/avatars"
+	}
 	ctx := &svc.ServiceContext{
 		Comments:        interaction.NewInteraction(client),
+		Avatars:         avatar.Store(avatarDir),
 		SecureCookie:    secureCookie,
 		CommentWriteKey: appenv.CommentWriteKey(secret),
 	}

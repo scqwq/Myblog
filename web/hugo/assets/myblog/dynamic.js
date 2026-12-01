@@ -2,8 +2,12 @@
   async function api(path, method = "GET", data) {
     const options = { method, credentials: "same-origin", cache: "no-store" };
     if (data !== undefined) {
-      options.headers = { "Content-Type": "application/json" };
-      options.body = JSON.stringify(data);
+      if (data instanceof FormData) {
+        options.body = data;
+      } else {
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify(data);
+      }
     }
     const response = await fetch("/api" + path, options);
     if (response.ok) {
@@ -19,6 +23,57 @@
     return action().catch((error) => {
       throw error instanceof TypeError ? new Error("无法连接博客服务，请稍后重试。") : error;
     });
+  }
+
+  let profileRequest;
+
+  function displayAvatar(image, url) {
+    if (!image.dataset.fallback) image.dataset.fallback = image.getAttribute("src");
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = image.dataset.fallback;
+    };
+    image.src = url || image.dataset.fallback;
+  }
+
+  function renderIdentity(profile) {
+    for (const link of document.querySelectorAll("[data-account-link]")) {
+      const image = link.querySelector("img");
+      image.hidden = !profile;
+      displayAvatar(image, profile?.avatarUrl);
+      link.querySelector("span").textContent = profile?.nickname || "未登录";
+    }
+  }
+
+  function sessionChanged(profile) {
+    renderIdentity(profile);
+    document.dispatchEvent(new CustomEvent("myblog:session", { detail: profile }));
+  }
+
+  function loadProfile(refresh = false) {
+    if (!profileRequest || refresh) {
+      profileRequest = request(() => api("/me")).then(profile => {
+        sessionChanged(profile);
+        return profile;
+      }, error => {
+        if (error.status === 401) sessionChanged(null);
+        throw error;
+      });
+    }
+    return profileRequest;
+  }
+
+  function renderOwner(profile) {
+    if (!profile?.nickname) return;
+    for (const card of document.querySelectorAll("[data-owner-profile]")) {
+      const avatar = card.querySelector("[data-owner-avatar]");
+      if (!avatar.dataset.fallback) avatar.dataset.fallback = avatar.dataset.src;
+      avatar.dataset.src = profile.avatarUrl || avatar.dataset.fallback;
+      displayAvatar(avatar, avatar.dataset.src);
+      avatar.alt = profile.nickname;
+      card.querySelector("[data-owner-name]").textContent = profile.nickname;
+      card.querySelector("[data-owner-bio]").textContent = profile.bio || "";
+    }
   }
 
   function action(form, status, onSubmit) {
@@ -54,15 +109,19 @@
     const back = articleReturn(query.get("next"));
     const status = panel.querySelector("[data-status]");
     const title = panel.querySelector("h2");
+    const avatarForm = panel.querySelector("[data-avatar-form]");
+    const profileAvatar = panel.querySelector("[data-profile-avatar]");
     const forms = Object.fromEntries([...panel.querySelectorAll("[data-form]")].map((form) => [form.dataset.form, form]));
     const heading = { login: "登录", register: "注册", profile: "个人资料" };
 
     function show(mode, profile) {
       title.textContent = heading[mode];
       for (const [name, form] of Object.entries(forms)) form.hidden = name !== mode;
+      avatarForm.hidden = mode !== "profile";
       if (profile) {
         forms.profile.elements.nickname.value = profile.nickname;
         forms.profile.elements.bio.value = profile.bio;
+        displayAvatar(profileAvatar, profile.avatarUrl);
       }
     }
 
@@ -78,7 +137,10 @@
         location.assign(back);
         return;
       }
-      show("profile", profile);
+      show("profile", await loadProfile(true).catch(() => {
+        sessionChanged(profile);
+        return profile;
+      }));
     });
     action(forms.register, status, async (data) => {
       await api("/auth/register", "POST", data);
@@ -90,7 +152,30 @@
     action(forms.profile, status, async (data) => {
       const profile = await api("/me", "PATCH", data);
       show("profile", profile);
+      renderIdentity(profile);
+      if (profile.isAdmin) renderOwner(profile);
       status.textContent = "资料已保存。";
+    });
+    avatarForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = avatarForm.querySelector("button");
+      if (button.disabled) return;
+      button.disabled = true;
+      status.textContent = "";
+      try {
+        const { avatarUrl } = await request(() => api("/me/avatar", "POST", new FormData(avatarForm)));
+        displayAvatar(profileAvatar, avatarUrl);
+        for (const link of document.querySelectorAll("[data-account-link]")) {
+          displayAvatar(link.querySelector("img"), avatarUrl);
+        }
+        refreshOwner();
+        avatarForm.reset();
+        status.textContent = "头像已更新。";
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
     });
 
     panel.querySelector("[data-send-code]").addEventListener("click", async (event) => {
@@ -115,6 +200,9 @@
       try {
         await request(() => api("/auth/logout", "POST"));
         forms.profile.reset();
+        avatarForm.reset();
+        profileRequest = undefined;
+        sessionChanged(null);
         show("login");
         status.textContent = "已退出登录。";
       } catch (error) {
@@ -126,7 +214,7 @@
 
     status.textContent = "正在检查登录状态…";
     try {
-      show("profile", await request(() => api("/me")));
+      show("profile", await loadProfile());
       status.textContent = "";
     } catch (error) {
       show(query.get("mode") === "register" ? "register" : "login");
@@ -213,7 +301,7 @@
 
     status.textContent = "正在加载评论…";
     // Public comments can load even when account lookup is unavailable.
-    const profileRequest = api("/me").then(() => true, () => false);
+    const signedInRequest = loadProfile().then(() => true, () => false);
     try {
       const { comments } = await request(() => api(path));
       if (comments.length) {
@@ -228,12 +316,20 @@
       status.textContent = error.message;
       return;
     }
-    const signedIn = await profileRequest;
+    const signedIn = await signedInRequest;
     form.hidden = !signedIn;
     guest.hidden = signedIn;
   }
 
+  function refreshOwner() {
+    if (document.querySelector("[data-owner-profile]")) {
+      api("/site/owner").then(renderOwner).catch(() => {});
+    }
+  }
+
   function init() {
+    loadProfile().catch(() => {});
+    refreshOwner();
     const account = document.querySelector("[data-account]");
     if (account && !account.dataset.initialized) {
       account.dataset.initialized = "true";

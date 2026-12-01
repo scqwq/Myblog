@@ -18,5 +18,14 @@ enableRobotsTXT = true
   post = '/post/:slugorcontentbasename/'
 
 [markup.tableOfContents]
-  startLevel = 2
+  startLevel = 1
   endLevel = 4
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    inline = [['$', '$'], ['\(', '\)']]
+    block = [['$$', '$$'], ['\[', '\]']]

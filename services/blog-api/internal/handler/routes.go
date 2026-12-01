@@ -36,6 +36,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 			{
 				Method:  http.MethodGet,
+				Path:    "/avatars/:key",
+				Handler: GetAvatarHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
 				Path:    "/hello",
 				Handler: HelloHandler(serverCtx),
 			},
@@ -48,6 +53,16 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodPatch,
 				Path:    "/me",
 				Handler: UpdateProfileHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPatch,
+				Path:    "/me/appearance",
+				Handler: UpdateAppearanceHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/me/avatar",
+				Handler: UploadAvatarHandler(serverCtx),
 			},
 			{
 				Method:  http.MethodGet,
@@ -63,6 +78,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodPatch,
 				Path:    "/posts/:slug/comments/:id",
 				Handler: EditCommentHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/site/owner",
+				Handler: GetOwnerHandler(serverCtx),
 			},
 		},
 		rest.WithPrefix("/api"),

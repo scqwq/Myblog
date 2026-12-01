@@ -2,8 +2,9 @@
   const root = document.documentElement;
   const defaults = document.currentScript.dataset;
   const fields = [
+    { name: "colorMode", key: "dark_mode", values: ["auto", "false", "true"] },
     { name: "font", key: "myblog.reading.font", values: ["system", "sans", "serif"] },
-    { name: "readingTheme", key: "myblog.reading.theme", values: ["reimu", "paper", "focus"] }
+    { name: "readingTheme", key: "myblog.reading.theme", values: ["cyberpunk", "reimu", "paper", "focus"] }
   ];
 
   function readPreference(key) {
@@ -22,16 +23,27 @@
     }
   }
 
-  for (const { name, key, values } of fields) {
-    const saved = readPreference(key);
-    root.dataset[name] = [saved, defaults[name], values[0]].find(value => values.includes(value));
+  function guestPreferences() {
+    return Object.fromEntries(fields.map(({ name, key, values }) => [
+      name,
+      [readPreference(key), defaults[name], name === "colorMode" ? root.dataset.themeMode : null, values[0]]
+        .find(value => values.includes(value))
+    ]));
   }
 
   const systemColor = matchMedia("(prefers-color-scheme: dark)");
-  const initialMode = [readPreference("dark_mode"), root.dataset.themeMode, "auto"]
-    .find(value => ["auto", "false", "true"].includes(value));
+  let current = guestPreferences();
+  const initialMode = current.colorMode;
+  root.dataset.font = current.font;
+  root.dataset.readingTheme = current.readingTheme;
   root.dataset.theme = initialMode === "true" || (initialMode === "auto" && systemColor.matches)
     ? "dark" : "light";
+  let activeProfile;
+  let applySession;
+  document.addEventListener("myblog:session", event => {
+    activeProfile = event.detail;
+    applySession?.();
+  });
 
   document.addEventListener("DOMContentLoaded", () => {
     const nav = document.getElementById("sub-nav");
@@ -43,7 +55,7 @@
       <summary>外观</summary>
       <div class="reading-settings-panel">
         <label>明暗模式
-          <select name="mode">
+          <select name="colorMode">
             <option value="auto">跟随系统</option>
             <option value="false">浅色</option>
             <option value="true">深色</option>
@@ -51,35 +63,77 @@
         </label>
         <label>正文字体
           <select name="font">
-            <option value="system">Reimu 默认</option>
+            <option value="system">主题默认</option>
             <option value="sans">无衬线</option>
             <option value="serif">衬线</option>
           </select>
         </label>
         <label>阅读主题
           <select name="readingTheme">
+            <option value="cyberpunk">Cyberpunk</option>
             <option value="reimu">Reimu 默认</option>
-            <option value="paper">纸页</option>
+            <option value="paper">纸张</option>
             <option value="focus">专注</option>
           </select>
         </label>
+        <p class="reading-settings-status" role="status"></p>
       </div>`;
 
-    const mode = settings.querySelector('[name="mode"]');
-    mode.value = root.dataset.themePreference;
-    mode.addEventListener("change", () => {
-      document.body.dispatchEvent(new CustomEvent("myblog:theme-preference", { detail: mode.value }));
-    });
-    document.body.addEventListener("reimu:theme-set", event => {
-      mode.value = event.detail.mode;
-    });
+    const status = settings.querySelector("[role=status]");
+    let session = 0;
+    let signedIn = false;
+    let savedToAccount = false;
+    let pending = Promise.resolve();
+
+    function apply(preferences) {
+      current = preferences;
+      root.dataset.font = current.font;
+      root.dataset.readingTheme = current.readingTheme;
+      if (root.dataset.themePreference !== current.colorMode) {
+        document.body.dispatchEvent(new CustomEvent("myblog:theme-preference", { detail: current.colorMode }));
+      }
+      for (const { name } of fields) {
+        settings.querySelector(`[name="${name}"]`).value = current[name];
+      }
+    }
+
+    applySession = () => {
+      session++;
+      signedIn = !!activeProfile;
+      savedToAccount = !!activeProfile?.appearance;
+      status.textContent = "";
+      apply(activeProfile?.appearance ?? guestPreferences());
+    };
+    applySession();
 
     for (const { name, key } of fields) {
       const select = settings.querySelector(`[name="${name}"]`);
-      select.value = root.dataset[name];
       select.addEventListener("change", () => {
-        root.dataset[name] = select.value;
-        writePreference(key, select.value);
+        const changed = { [name]: select.value };
+        const preferences = { ...current, ...changed };
+        apply(preferences);
+        if (!signedIn) {
+          writePreference(key, select.value);
+          return;
+        }
+        const activeSession = session;
+        pending = pending.then(async () => {
+          if (activeSession !== session) return;
+          try {
+            const response = await fetch("/api/me/appearance", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(savedToAccount ? changed : preferences)
+            });
+            if (!response.ok) throw new Error();
+            if (activeSession === session) {
+              savedToAccount = true;
+              status.textContent = "";
+            }
+          } catch {
+            if (activeSession === session) status.textContent = "账号外观未保存，请重试。";
+          }
+        });
       });
     }
 

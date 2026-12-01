@@ -27,8 +27,37 @@ type LoginRequest {
 }
 
 type Profile {
-	Nickname string `json:"nickname"`
-	Bio      string `json:"bio"`
+	Nickname   string      `json:"nickname"`
+	Bio        string      `json:"bio"`
+	AvatarURL  string      `json:"avatarUrl,omitempty"`
+	IsAdmin    bool        `json:"isAdmin"`
+	Appearance *Appearance `json:"appearance,omitempty"`
+}
+
+type Appearance {
+	ColorMode    string `json:"colorMode"`
+	Font         string `json:"font"`
+	ReadingTheme string `json:"readingTheme"`
+}
+
+type UpdateAppearanceRequest {
+	ColorMode    *string `json:"colorMode,optional"`
+	Font         *string `json:"font,optional"`
+	ReadingTheme *string `json:"readingTheme,optional"`
+}
+
+type AvatarResponse {
+	AvatarURL string `json:"avatarUrl"`
+}
+
+type AvatarPath {
+	Key string `path:"key"`
+}
+
+type OwnerProfile {
+	Nickname  string `json:"nickname,omitempty"`
+	Bio       string `json:"bio,omitempty"`
+	AvatarURL string `json:"avatarUrl,omitempty"`
 }
 
 type UpdateProfileRequest {
@@ -89,6 +118,18 @@ service blog-api {
 
 	@handler UpdateProfile
 	patch /me (UpdateProfileRequest) returns (Profile)
+
+	@handler UpdateAppearance
+	patch /me/appearance (UpdateAppearanceRequest) returns (Appearance)
+
+	@handler UploadAvatar
+	post /me/avatar returns (AvatarResponse)
+
+	@handler GetAvatar
+	get /avatars/:key (AvatarPath)
+
+	@handler GetOwner
+	get /site/owner returns (OwnerProfile)
 
 	@handler ListComments
 	get /posts/:slug/comments (ListCommentsRequest) returns (ListCommentsResponse)
