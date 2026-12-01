@@ -1,37 +1,110 @@
-/* Reading palette adapted from the old blog's cyberpunk.css. */
-[data-reading-theme="cyberpunk"] .article-entry {
-  --cyber-bg: #0c1016;
-  --cyber-panel: #1a1a2e;
-  --cyber-text: #c9c9e5;
-  --cyber-muted: #a9a9c2;
-  --neon-pink: #ed76a8;
-  --neon-cyan: #6bd2db;
-  --neon-purple: #bb9bf0;
+/* Active rules from scqwq.github.io; scoped to the Cyberpunk reading theme. */
+:root[data-reading-theme="cyberpunk"] {
+  --cyber-black: #0a0a0f;
+  --cyber-grid: #1a1a2e;
+
+  --neon-pink: #d94a86;
+  --neon-cyan: #4cc6cf;
+  --neon-purple: #9360d9;
   --neon-yellow: #d8c35a;
-  --neon-green: #83d675;
-  --cyber-border: #354b58;
-  max-inline-size: 90ch;
-  padding: clamp(1rem, 4vw, 2.2rem);
-  margin-inline: auto;
-  background: var(--cyber-bg);
-  color: var(--cyber-text);
-  border: 1px solid var(--cyber-border);
+  --neon-orange: #d97a4a;
+  --neon-green: #67bf56;
+
+  --glow-pink: rgba(217, 74, 134, 0.22);
+  --glow-cyan: rgba(76, 198, 207, 0.2);
+  --glow-purple: rgba(147, 96, 217, 0.2);
+  --glow-green: rgba(103, 191, 86, 0.2);
+
+  --text-primary: #c9c9e5;
+  --text-secondary: #9494b2;
+  --monospace: "Fira Code", "JetBrains Mono", "Courier New", monospace;
+}
+
+@keyframes cyber-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes cyber-flicker-h1 {
+  0%,
+  19%,
+  21%,
+  23%,
+  25%,
+  54%,
+  56%,
+  100% {
+    text-shadow:
+      0 0 10px var(--glow-cyan),
+      0 0 20px var(--glow-cyan),
+      0 0 30px var(--glow-cyan);
+  }
+  20%,
+  24%,
+  55% {
+    text-shadow: none;
+  }
+}
+
+[data-reading-theme="cyberpunk"] .article-entry {
+  max-width: 90ch;
+  margin: 0 auto;
+  padding: 2.2rem;
+  position: relative;
+  color: var(--text-primary);
+  background-color: rgba(12, 16, 22, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
+  box-shadow:
+    inset 0 0 24px rgba(0, 245, 255, 0.06),
+    0 0 20px rgba(0, 245, 255, 0.06);
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
 
-[data-reading-theme="cyberpunk"][data-theme="light"] .article-entry {
-  --cyber-bg: #f8fafd;
-  --cyber-panel: #e9eef5;
-  --cyber-text: #1f2840;
-  --cyber-muted: #4b516e;
-  --neon-pink: #a52c69;
-  --neon-cyan: #006978;
-  --neon-purple: #663c9b;
-  --neon-yellow: #f0d760;
-  --neon-green: #286c35;
-  --cyber-border: #a0b3c2;
+[data-reading-theme="cyberpunk"] body {
+  background-color: rgb(12, 16, 22);
+  background-image: none !important;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    var(--neon-pink) 0%,
+    var(--neon-cyan) 25%,
+    var(--neon-purple) 50%,
+    var(--neon-green) 75%,
+    var(--neon-pink) 100%
+  );
+  box-shadow: 0 0 10px var(--glow-cyan);
+  animation: cyber-pulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry::after {
+  content: "[ CYBERPUNK MODE ACTIVE ]";
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  color: var(--neon-cyan);
+  font-size: 0.65rem;
+  font-family: "Orbitron", monospace;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  opacity: 0.35;
+  text-shadow: 0 0 5px var(--glow-cyan);
+  pointer-events: none;
 }
 
 [data-reading-theme="cyberpunk"][data-font="system"] .article-entry {
@@ -42,106 +115,309 @@
   font-family: Orbitron, Rajdhani, "Arial Black", sans-serif;
 }
 
-[data-reading-theme="cyberpunk"] .article-entry :is(h1, h2, h3, h4, h5, h6) {
-  margin-block: 2.3rem 1.2rem;
-  color: var(--neon-cyan);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-[data-reading-theme="cyberpunk"] .article-entry h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
-[data-reading-theme="cyberpunk"] .article-entry h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
-[data-reading-theme="cyberpunk"] .article-entry h3 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
-[data-reading-theme="cyberpunk"] .article-entry h4 { font-size: clamp(1.1rem, 2vw, 1.4rem); }
-[data-reading-theme="cyberpunk"] .article-entry h5 { font-size: 1.12rem; }
-[data-reading-theme="cyberpunk"] .article-entry h6 { font-size: 1.02rem; }
-
-[data-reading-theme="cyberpunk"] .article-entry :is(h1, h2) {
-  border-block-end: 1px solid var(--neon-cyan);
-  padding-block-end: 0.3em;
-}
-
-[data-reading-theme="cyberpunk"] .article-entry h1 {
-  padding-block-end: 0.45rem;
-}
-
-[data-reading-theme="cyberpunk"] .article-entry h3 {
-  color: var(--neon-pink);
-}
-
-[data-reading-theme="cyberpunk"] .article-entry h2::after {
-  background: var(--neon-pink);
-}
-
-[data-reading-theme="cyberpunk"] .article-entry a {
-  color: var(--neon-cyan);
-  text-underline-offset: 0.2em;
-}
-
-[data-reading-theme="cyberpunk"] .article-entry a:hover,
-[data-reading-theme="cyberpunk"] .article-entry :is(ul, ol) > li::marker {
-  color: var(--neon-pink);
-}
-
-[data-reading-theme="cyberpunk"] .article-entry :not(pre) > code {
-  background: var(--cyber-panel);
-  color: var(--neon-green);
-  border-radius: 0.2em;
-  padding-inline: 0.25em;
-}
-
-[data-reading-theme="cyberpunk"] .article-entry :is(p, li, td, blockquote) code:not(pre *) {
-  font-family: "Fira Code", "JetBrains Mono", "Courier New", monospace;
-}
-
-[data-reading-theme="cyberpunk"] .article-entry .highlight code {
-  padding-inline: 0;
-}
-
-[data-reading-theme="cyberpunk"] .article-entry blockquote {
-  margin-inline: 0;
-  padding: 0.65rem 1rem;
-  background: var(--cyber-panel);
-  border-inline-start: 3px solid var(--neon-purple);
-  color: var(--cyber-muted);
-  text-align: start;
-}
-
-[data-reading-theme="cyberpunk"] .article-entry :is(th, td):not(.highlight *) {
-  border: 1px solid var(--cyber-border);
-}
-
-[data-reading-theme="cyberpunk"] .article-entry :is(th, tr:nth-child(even)):not(.highlight *) {
-  background: var(--cyber-panel);
-}
-
-[data-reading-theme="cyberpunk"] .article-entry th:not(.highlight *) {
-  color: var(--neon-cyan);
-}
-
-[data-reading-theme="cyberpunk"] .article-entry :is(img, video) {
-  outline: 1px solid var(--cyber-border);
+/* The legacy prefixes are visible by default; the permalink is visible on keyboard focus. */
+[data-reading-theme="cyberpunk"] .article-entry .header-anchor:not(:focus-visible) {
+  font-size: 0;
+  margin-inline-end: 0;
+  border-bottom: 0;
 }
 
 [data-reading-theme="cyberpunk"] .article-entry :is(pre, mjx-container[display="true"]) {
   overflow-x: auto;
 }
 
+[data-reading-theme="cyberpunk"] .article-entry h1,
+[data-reading-theme="cyberpunk"] .article-entry h2,
+[data-reading-theme="cyberpunk"] .article-entry h3,
+[data-reading-theme="cyberpunk"] .article-entry h4,
+[data-reading-theme="cyberpunk"] .article-entry h5,
+[data-reading-theme="cyberpunk"] .article-entry h6 {
+  font-weight: 700;
+  margin: 2.3rem 0 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h1 {
+  color: rgba(76, 198, 207, 0.92);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  border-bottom: 2px solid rgba(76, 198, 207, 0.65);
+  padding-bottom: 0.45rem;
+  text-shadow:
+    0 0 8px rgba(76, 198, 207, 0.16),
+    0 0 16px rgba(76, 198, 207, 0.10),
+    0 0 24px rgba(76, 198, 207, 0.06);
+  animation: cyber-flicker-h1 5s linear infinite;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h1::before {
+  content: "▸ ";
+  color: rgba(217, 74, 134, 0.88);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h2 {
+  color: rgba(217, 74, 134, 0.92);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  text-shadow:
+    0 0 8px rgba(217, 74, 134, 0.14),
+    0 0 16px rgba(217, 74, 134, 0.08);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h2::before {
+  content: "//" !important;
+  color: rgba(147, 96, 217, 0.85) !important;
+  position: static !important;
+  width: auto !important;
+  border: none !important;
+  bottom: auto !important;
+  margin-right: 0 !important;
+  letter-spacing: 0.15em !important;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h3 {
+  color: rgba(147, 96, 217, 0.88);
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  text-shadow:
+    0 0 8px rgba(147, 96, 217, 0.14),
+    0 0 12px rgba(147, 96, 217, 0.08);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h3::before {
+  content: "> ";
+  color: var(--neon-cyan);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h4 {
+  color: var(--neon-green);
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  text-shadow: 0 0 10px var(--glow-green);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h4::before {
+  content: ":: ";
+  color: var(--neon-yellow);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h5 {
+  color: var(--neon-yellow);
+  font-size: 1.12rem;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry h6 {
+  color: var(--neon-orange);
+  font-size: 1.02rem;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry p {
+  margin: 1rem 0;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry a {
+  color: var(--neon-cyan) !important;
+  text-decoration: none !important;
+  border-bottom: 1px solid var(--neon-cyan);
+  transition: all 0.25s ease;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry a:hover {
+  color: var(--neon-pink) !important;
+  border-bottom-color: var(--neon-pink);
+  text-shadow: 0 0 10px var(--glow-pink);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry strong,
+[data-reading-theme="cyberpunk"] .article-entry b {
+  color: var(--neon-pink);
+  text-shadow: 0 0 5px var(--glow-pink);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry em,
+[data-reading-theme="cyberpunk"] .article-entry i {
+  color: var(--neon-purple);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry ul,
+[data-reading-theme="cyberpunk"] .article-entry ol {
+  margin: 1rem 0;
+  padding-left: 1.8rem;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry ul li,
+[data-reading-theme="cyberpunk"] .article-entry ol li {
+  margin: 0.5rem 0;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry ul li::marker {
+  color: transparent;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry ul li::before {
+  content: "▸";
+  position: absolute;
+  transform: translateX(-1.35rem);
+  color: var(--neon-cyan);
+  text-shadow: 0 0 5px var(--glow-cyan);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry ol li::marker {
+  color: var(--neon-pink);
+  font-weight: 700;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry :is(p, li, td, blockquote) code:not(pre *) {
+  font-family: var(--monospace);
+  background: oklch(0.15 0 0) !important;
+  border: 1px solid var(--neon-green);
+  color: var(--neon-green);
+  padding: 0.18rem 0.42rem;
+  border-radius: 4px;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry blockquote {
+  border-left: 4px solid var(--neon-purple);
+  background: rgba(179, 0, 255, 0.08);
+  padding: 1rem 1.2rem;
+  margin: 1.5rem 0;
+  color: var(--text-secondary);
+  box-shadow: -5px 0 10px rgba(179, 0, 255, 0.2);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry hr {
+  border: none !important;
+  height: 2px !important;
+  margin: 2.2rem 0 !important;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--neon-cyan) 20%,
+    var(--neon-pink) 40%,
+    var(--neon-purple) 60%,
+    var(--neon-cyan) 80%,
+    transparent
+  ) !important;
+  box-shadow: 0 0 10px var(--glow-cyan);
+  filter: none !important;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.6rem 0;
+  border: 1px solid var(--neon-cyan);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry th,
+[data-reading-theme="cyberpunk"] .article-entry td {
+  border: 1px solid var(--neon-cyan);
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry th {
+  background: var(--cyber-grid);
+  color: var(--neon-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 5px var(--glow-cyan);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry tr:hover {
+  background: rgba(0, 245, 255, 0.06);
+}
+
 [data-reading-theme="cyberpunk"] .article-entry mark {
   background: var(--neon-yellow);
-  color: #0c1016;
+  color: var(--cyber-black);
+  padding: 0.08rem 0.25rem;
+  box-shadow: 0 0 10px rgba(255, 237, 0, 0.5);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry img,
+[data-reading-theme="cyberpunk"] .article-entry video {
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  box-shadow: 0 0 16px rgba(0, 245, 255, 0.12);
+  filter: brightness(110%) !important;
+  opacity: 1 !important;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry img.lazyloaded {
+  filter: brightness(110%) !important;
+}
+
+[data-reading-theme="cyberpunk"] .article-entry input[type="checkbox"] {
+  accent-color: var(--neon-pink);
+}
+
+[data-reading-theme="cyberpunk"] .article-entry ::selection {
+  background: var(--glow-cyan);
+  color: var(--cyber-black);
+}
+
+@media (max-width: 768px) {
+  [data-reading-theme="cyberpunk"] .article-entry {
+    padding: 1.2rem;
+    border-radius: 8px;
+  }
+
+  [data-reading-theme="cyberpunk"] .article-entry::after {
+    content: "[ CYBER MODE ]";
+    font-size: 0.56rem;
+    right: 10px;
+    bottom: 8px;
+  }
 }
 
 @media print {
   [data-reading-theme="cyberpunk"] .article-entry {
-    --cyber-bg: white;
-    --cyber-panel: #f5f5f5;
-    --cyber-text: black;
-    --cyber-muted: #222;
-    --neon-cyan: #111;
-    --neon-pink: #111;
-    --neon-green: #111;
+    background: #fff !important;
+    color: #000 !important;
+    border: 1px solid #ccc;
+    box-shadow: none;
+  }
+
+  [data-reading-theme="cyberpunk"] .article-entry::before,
+  [data-reading-theme="cyberpunk"] .article-entry::after {
+    display: none;
+  }
+
+  [data-reading-theme="cyberpunk"] .article-entry h1,
+  [data-reading-theme="cyberpunk"] .article-entry h2,
+  [data-reading-theme="cyberpunk"] .article-entry h3,
+  [data-reading-theme="cyberpunk"] .article-entry h4,
+  [data-reading-theme="cyberpunk"] .article-entry h5,
+  [data-reading-theme="cyberpunk"] .article-entry h6 {
+    text-shadow: none !important;
+    animation: none !important;
+    color: #111 !important;
+  }
+
+  [data-reading-theme="cyberpunk"] .article-entry pre,
+  [data-reading-theme="cyberpunk"] .article-entry code {
+    background: #f5f5f5 !important;
+    color: #111 !important;
+    border-color: #ccc !important;
+    box-shadow: none !important;
+  }
+}
+
+[data-reading-theme="cyberpunk"] .sidebar-wrapper-container.sticky {
+  max-height: calc(100vh - 20px) !important;
+  top: 10px !important;
+}
+
+[data-reading-theme="cyberpunk"] .sidebar-toc-wrapper {
+  max-height: calc(100vh - 200px) !important;
+  overflow-y: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reading-theme="cyberpunk"] .article-entry::before,
+  [data-reading-theme="cyberpunk"] .article-entry h1 {
+    animation: none;
   }
 }

@@ -14,6 +14,10 @@
       {{- .Site.Params.injector.head_begin | safeHTML -}}
     {{- end -}}
     {{- partial "head.html" . -}}
+    {{- if and .IsPage (ne .Type "account") -}}
+      {{- $cyberpunk := resources.Get "myblog/cyberpunk.css" | minify | fingerprint -}}
+      <link rel="stylesheet" href="{{ $cyberpunk.RelPermalink }}" integrity="{{ $cyberpunk.Data.Integrity }}">
+    {{- end -}}
     {{- if .Site.Params.injector.head_end -}}
       {{- .Site.Params.injector.head_end | safeHTML -}}
     {{- end -}}

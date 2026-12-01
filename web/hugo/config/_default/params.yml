@@ -41,7 +41,7 @@ paginate:
 sidebar:
   position: right
   article:
-    show_common: false
+    show_common: true
 
 dark_mode:
   # auto 跟随系统，true 深色，false 浅色。

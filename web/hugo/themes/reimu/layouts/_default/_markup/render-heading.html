@@ -1,4 +1,4 @@
 <h{{ .Level }} id="{{ .Anchor | safeURL }}">
-<a class="header-anchor" href="#{{ .Anchor | safeURL }}"></a>
+<a class="header-anchor" href="#{{ .Anchor | safeURL }}" aria-label="{{ .PlainText }}"></a>
 {{ .Text | safeHTML }}
 </h{{ .Level }}>
