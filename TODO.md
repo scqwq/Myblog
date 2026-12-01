@@ -20,6 +20,13 @@
 - [x] 登录用户可修改自己的个人资料。第一版建议支持昵称和简介，头像链接后续按需加入。邮箱和密码仅用于账号管理，公开资料不展示邮箱。
 - [x] 用 Hugo 的 `comment_id` 设置稳定、唯一的评论标识。中文文章路径可继续保留。已有匿名评论保留原作者名和空的 `user_id`。
 
+### Docker 部署与自动发布
+
+- [ ] GitHub Actions 构建并发布三个项目镜像到 GitHub Container Registry（GHCR），用 Git 提交号标记版本。`web` 镜像包含 Nginx 和 Hugo 生成的完整站点，`blog-api` 和 `interaction-rpc` 镜像分别包含编译好的 Go 服务。
+- [ ] 先在服务器手动拉取指定版本，用 Docker Engine 和 Compose 运行四个容器：上述三个项目服务和使用官方镜像的 PostgreSQL。运行密钥留在服务器，数据库和上传头像使用持久化存储。
+- [ ] 提供整站开启和停止脚本，每次操作确认一次。验收断开 SSH 后网页与 API 仍可访问，停站再启动后账号、评论和头像仍可读取。
+- [ ] 手动部署验收通过后，接入发布分支的 push 自动部署。Actions 推送镜像成功后通过 SSH 通知服务器拉取新版本并更新对应容器。文章、配图、主题和布局随 `web` 发布。手动停站期间保留停站状态。
+
 ### 后续功能
 
 - [ ] 网站建设建议。加一个反馈框，服务端经发信服务发到站主配置的固定邮箱。同邮箱注册复用发信配置，并设置字数和频率限制。第一版先完成注册与评论，反馈框放到后续。
@@ -51,7 +58,7 @@
 | `data/friends.yml` | 友链名称、地址和图片。 |
 | `data/vendor.yml` | 第三方脚本和样式的静态资源来源。 |
 | `archetypes/default.md` | 新文章元数据模板，提供标题、日期、分类和标签等初始字段。新项目可统一使用 YAML front matter。 |
-| `.github/workflows/hugo.yaml` | 监听 `Myblog` 分支，运行 Hugo 构建并上传静态产物到 GitHub Pages。可参考构建部分，将产物发布到新服务器的 Nginx 静态目录。 |
+| `.github/workflows/hugo.yaml` | 监听 `Myblog` 分支，运行 Hugo 构建并上传静态产物到 GitHub Pages。新项目可参考 Hugo 构建步骤，将产物打入 `web` 镜像。 |
 
 ### Reimu 的主题构造
 

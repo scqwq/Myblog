@@ -1,8 +1,16 @@
 .env
+.env.*
+!.env.example
 /.myblog-admin-password
 /.myblog-admin-password-*
 /var/avatars/
+*.log
 bin/
+*.test
+/coverage.out
 web/hugo/public/
 web/hugo/resources/_gen/
 web/hugo/.hugo_build.lock
+
+.DS_Store
+Thumbs.db
