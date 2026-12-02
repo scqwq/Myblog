@@ -1,5 +1,46 @@
 # Myblog 运行与维护
 
+## 服务器 Docker Compose 部署
+
+适用于 Linux amd64 服务器和带 `up --wait` 的 Docker Compose v2。在同一个部署目录放置仓库中的 `compose.production.yaml`、`.env.production.example` 和 `blogctl` 即可。生产配置单独使用。它从 GHCR 拉取网页和两个 Go 镜像，并运行 PostgreSQL 17。
+
+### 首次准备
+
+在服务器的部署目录执行以下命令。头像目录由 API 容器内的用户 65532 写入。
+
+```sh
+umask 077
+cp -n .env.production.example .env.production
+sudo install -d -o 65532 -g 65532 -m 0700 var/avatars
+```
+
+编辑 `.env.production`，填写以下值。数据库密码用于首次初始化，数据库和共享密钥在后续更新中继续沿用。
+
+| 变量 | 填写内容 |
+| --- | --- |
+| `WEB_IMAGE_TAG`、`BACKEND_IMAGE_TAG` | 分别核对 GHCR 网页包和两个后端包的完整提交号。模板预填了首次发布提交。后续仅更新有新版本的一组。 |
+| `POSTGRES_PASSWORD` | 在服务器运行 `openssl rand -hex 32`，填入生成的数据库密码。 |
+| `BLOG_AUTH_SECRET` | 另运行 `openssl rand -base64 32`，填入完整输出，API 和 RPC 共用。 |
+| `BLOG_SMTP_EMAIL`、`BLOG_SMTP_PASSWORD` | QQ 发件邮箱完整地址及其 SMTP 授权码。 |
+| `BLOG_HTTP_PORT`、`BLOG_BIND_ADDRESS` | 默认通过公网 IP 的 8081 端口提供 HTTP。在云安全组和主机防火墙允许该 TCP 端口。 |
+| `BLOG_COOKIE_SECURE` | HTTP 用 `false`，接入 HTTPS 后改为 `true`。 |
+
+网页的正式访问地址在构建时确定。GitHub 仓库的 **Settings → Secrets and variables → Actions → Variables** 中，将 `SITE_BASE_URL` 设为 `http://实际公网IP:8081/`。如果镜像使用了默认 localhost 地址，设置后手动重新运行“发布网页镜像”，并核对网页标签。
+
+私有 GHCR 包需要先执行 `docker login ghcr.io -u 你的GitHub用户名`，在密码提示处输入有包读取权限的 classic PAT（`read:packages`）。公开包可以直接拉取。
+
+### 启停与更新
+
+```sh
+sh blogctl pull
+sh blogctl start
+sh blogctl status
+```
+
+启动时确认一次，脚本会等待首页和评论读取接口就绪。打开 `http://实际公网IP:8081/`，并验证注册邮件、登录、头像和评论。断开 SSH 后容器继续运行。执行 `sh blogctl stop` 并确认可停止整站，数据库卷和头像目录保留。启用 Docker 系统服务开机启动后，运行中的博客可随主机重启恢复。
+
+手动更新时先修改对应镜像标签，再运行 `sh blogctl pull` 和 `sh blogctl start`。停站期间可单独拉取镜像，待需要开站时再启动。备份时保存 PostgreSQL 数据库、`var/avatars/` 和服务器的 `.env.production`。用 `docker compose --env-file .env.production -f compose.production.yaml logs --tail=80` 查看启动日志。
+
 Myblog 使用 Hugo 和 Reimu 生成博客页面。Nginx 提供页面并将 `/api/` 请求转发给 `blog-api`。账号、会话和评论默认保存到 PostgreSQL，评论业务由 `interaction-rpc` 处理。
 
 正式博客页面位于 `web/hugo/`，由 Hugo Extended 和 Reimu 构建。站点配置、新建文章、Windows 预览和 Ubuntu 手动发布见 [静态站点维护](static-site.md)。

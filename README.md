@@ -8,6 +8,7 @@
 
 - [写文章与配置主题](docs/static-site.md)
 - [启动整站、配置账号与评论](docs/operations.md)
+- [在服务器用 Docker Compose 部署](docs/operations.md#服务器-docker-compose-部署)
 - [开发与部署计划](TODO.md)
 
 ## 设置站主

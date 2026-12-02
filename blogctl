@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+
+compose() {
+    docker compose --env-file .env.production -f compose.production.yaml "$@"
+}
+
+confirm() {
+    printf '%s [y/N] ' "$1"
+    read -r reply || exit 1
+    case "$reply" in
+        y|Y|yes|YES) ;;
+        *) echo '已取消。'; exit 0 ;;
+    esac
+}
+
+case "${1:-}" in
+    start)  confirm '启动 Myblog 整站？'; compose up -d --wait --wait-timeout 180 ;;
+    stop)   confirm '停止 Myblog 整站？'; compose stop ;;
+    status) compose ps -a ;;
+    pull)   compose pull ;;
+    *)      echo "用法：sh blogctl {pull|start|stop|status}" >&2; exit 2 ;;
+esac

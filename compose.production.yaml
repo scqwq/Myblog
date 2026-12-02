@@ -1,0 +1,77 @@
+name: myblog-production
+
+x-backend-environment: &backend-environment
+  PGHOST: postgres
+  PGDATABASE: blog
+  PGUSER: blog
+  PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.production}
+  PGSSLMODE: disable
+  BLOG_AUTH_SECRET: ${BLOG_AUTH_SECRET:?Set BLOG_AUTH_SECRET in .env.production}
+
+services:
+  web:
+    image: ghcr.io/scqwq/myblog-web:${WEB_IMAGE_TAG:?Set WEB_IMAGE_TAG}
+    restart: unless-stopped
+    ports:
+      - "${BLOG_BIND_ADDRESS:-0.0.0.0}:${BLOG_HTTP_PORT:-8081}:80"
+    depends_on:
+      blog-api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/ && wget -qO /dev/null http://127.0.0.1/api/posts/start-here/comments"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+  blog-api:
+    image: ghcr.io/scqwq/myblog-blog-api:${BACKEND_IMAGE_TAG:?Set BACKEND_IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      BLOG_API_HOST: 0.0.0.0
+      BLOG_API_PORT: "8080"
+      COMMENT_RPC_ENDPOINT: interaction-rpc:9000
+      BLOG_AVATAR_DIR: /data/avatars
+      BLOG_COOKIE_SECURE: "${BLOG_COOKIE_SECURE:-false}"
+      BLOG_SMTP_EMAIL: ${BLOG_SMTP_EMAIL:?Set BLOG_SMTP_EMAIL in .env.production}
+      BLOG_SMTP_PASSWORD: ${BLOG_SMTP_PASSWORD:?Set BLOG_SMTP_PASSWORD in .env.production}
+    volumes:
+      - type: bind
+        source: ./var/avatars
+        target: /data/avatars
+        bind:
+          create_host_path: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+      interaction-rpc:
+        condition: service_started
+
+  interaction-rpc:
+    image: ghcr.io/scqwq/myblog-interaction-rpc:${BACKEND_IMAGE_TAG:?Set BACKEND_IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      COMMENT_RPC_LISTEN: 0.0.0.0:9000
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: blog
+      POSTGRES_USER: blog
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.production}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "blog", "-d", "blog"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  postgres-data:
