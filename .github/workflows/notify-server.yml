@@ -1,0 +1,39 @@
+name: 通知服务器更新
+
+on:
+  workflow_run:
+    workflows: [发布网页镜像, 发布后端镜像]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: 使用专用 SSH 密钥通知服务器
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          : "${DEPLOY_HOST:?Configure DEPLOY_HOST}" "${DEPLOY_SSH_KEY:?Configure DEPLOY_SSH_KEY}" "${DEPLOY_KNOWN_HOSTS:?Configure DEPLOY_KNOWN_HOSTS}"
+          umask 077
+          creds=$(mktemp -d)
+          trap 'rm -rf "$creds"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$creds/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$creds/known_hosts"
+          unset DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS
+          ssh -T -i "$creds/key" -p "$DEPLOY_PORT" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=myblog-deploy -o UserKnownHostsFile="$creds/known_hosts" \
+            -o ConnectTimeout=15 -o ConnectionAttempts=3 -o ServerAliveInterval=30 \
+            "myblog-notify@$DEPLOY_HOST" notify

@@ -1,1 +1,2 @@
 /blogctl text eol=lf
+/scripts/setup-update-ssh.sh text eol=lf

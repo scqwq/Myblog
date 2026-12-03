@@ -41,6 +41,41 @@ sh blogctl status
 
 手动更新时先修改对应镜像标签，再运行 `sh blogctl pull` 和 `sh blogctl start`。停站期间可单独拉取镜像，待需要开站时再启动。备份时保存 PostgreSQL 数据库、`var/avatars/` 和服务器的 `.env.production`。用 `docker compose --env-file .env.production -f compose.production.yaml logs --tail=80` 查看启动日志。
 
+### 构建成功后通过 SSH 更新
+
+“通知服务器更新”在 main 的网页或后端发布成功后运行，也可以在 Actions 页面手动运行。它复用服务器的 SSH 端口。GitHub 的专用密钥只获准执行一次 `blogctl notify`，禁止终端和转发。接收端在自动更新开启时查询最近成功的两个发布版本，拉取有更新的镜像；重复或延迟的通知会按当前最新成功版本处理。当前仓库公开，查询 Actions 可匿名进行。拉取私有 GHCR 镜像沿用服务器 root 的 Docker 登录。
+
+**首次配置**
+
+1. 将本次的 `.github/workflows/notify-server.yml`、`blogctl` 和 `scripts/` 下的 `auto-update.py`、`setup-update-ssh.sh` 等改动提交并推到 main。服务器在 `/root/Docker` 获取新版文件。若已部署上一版定时器，先执行 `systemctl disable --now myblog-update.timer`，再执行 `systemctl stop myblog-update.service`。
+2. 在自己的电脑生成一把部署专用的密钥（下列命令在 PowerShell 运行）。使用新文件名，口令提示直接回车。复制公钥到服务器。
+
+   ```powershell
+   ssh-keygen -t ed25519 -f "$HOME/.ssh/myblog-notify" -C "myblog-actions"
+   scp "$HOME/.ssh/myblog-notify.pub" root@你的公网IP:/root/myblog-notify.pub
+   ```
+
+3. 在已有的服务器 SSH 会话中，以 root 运行 `cd /root/Docker && sh scripts/setup-update-ssh.sh /root/myblog-notify.pub`。需要 Python 3.8+、flock、OpenSSH、sudo 和 Docker Compose。脚本配置专用账号 `myblog-notify` 和仅限通知命令的 sudo 权限，最后输出供 GitHub 校验服务器身份的公钥行。部署目录与脚本应由 root 控制。
+4. 在 GitHub 仓库 **Settings → Secrets and variables → Actions** 填写以下各项。Actions 的运行环境需要能访问服务器的 SSH 端口。
+
+   | 类型 | 名称 | 值 |
+   | --- | --- | --- |
+   | Variables | `DEPLOY_HOST` | 公网 IP 或主机名，仅填地址 |
+   | Variables | `DEPLOY_PORT` | SSH 端口，默认 22，可省略 |
+   | Secrets | `DEPLOY_SSH_KEY` | 专用私钥文件 `myblog-notify` 的全部内容，含首尾行和换行 |
+   | Secrets | `DEPLOY_KNOWN_HOSTS` | 第 3 步输出的整行 `myblog-deploy ssh-ed25519 …` |
+
+5. 在服务器运行 `sh blogctl auto-on` 并确认。开关会持久保存，开启时立即补查一次，之后等待发布通知。首次验收：在 GitHub Actions 手动运行“通知服务器更新”，查看 SSH 步骤日志，再在服务器运行 `sh blogctl status`。
+
+| 命令 | 用途 |
+| --- | --- |
+| `sh blogctl auto-on` / `auto-off` / `auto-status` | 开启、关闭或查看自动更新。关闭后到达的通知会直接跳过。 |
+| `sh blogctl update` | 手动查询并应用最新发布，独立于自动开关。博客停站时只下载并记录版本，下次启动生效。 |
+| `sh blogctl pull` | 按当前配置的固定版本拉取镜像。 |
+| `sh blogctl start` / `stop` | 只管理博客启停，各确认一次。 |
+
+更新成功后，脚本将标签写入 `.env.production`，将运行编号写入 `.myblog-auto-update.json`。博客运行中只更新受影响的应用容器并检查评论接口。服务器离线或 SSH 失败时，可在恢复后重跑通知或执行 `sh blogctl update` 补上。手动回退前先关闭自动更新，再指定旧标签并执行 `blogctl pull` 和 `blogctl start`。
+
 Myblog 使用 Hugo 和 Reimu 生成博客页面。Nginx 提供页面并将 `/api/` 请求转发给 `blog-api`。账号、会话和评论默认保存到 PostgreSQL，评论业务由 `interaction-rpc` 处理。
 
 正式博客页面位于 `web/hugo/`，由 Hugo Extended 和 Reimu 构建。站点配置、新建文章、Windows 预览和 Ubuntu 手动发布见 [静态站点维护](static-site.md)。

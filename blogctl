@@ -15,10 +15,36 @@ confirm() {
     esac
 }
 
+lock_project() {
+    exec 9<.
+    flock -x 9
+}
+
 case "${1:-}" in
-    start)  confirm '启动 Myblog 整站？'; compose up -d --wait --wait-timeout 180 ;;
-    stop)   confirm '停止 Myblog 整站？'; compose stop ;;
+    start)  confirm '启动 Myblog 整站？'; lock_project; compose up -d --wait --wait-timeout 180 ;;
+    stop)   confirm '停止 Myblog 整站？'; lock_project; compose stop ;;
     status) compose ps -a ;;
-    pull)   compose pull ;;
-    *)      echo "用法：sh blogctl {pull|start|stop|status}" >&2; exit 2 ;;
+    pull)   lock_project; compose pull ;;
+    update) lock_project; python3 scripts/auto-update.py ;;
+    auto-on)
+        confirm '开启自动更新并检查最新发布？'
+        lock_project
+        touch .myblog-auto-enabled
+        echo '自动更新已开启。'
+        python3 scripts/auto-update.py ;;
+    auto-off)
+        confirm '关闭自动更新？'
+        lock_project
+        rm -f .myblog-auto-enabled
+        echo '自动更新已关闭。' ;;
+    auto-status)
+        if [ -f .myblog-auto-enabled ]; then echo '自动更新已开启。'; else echo '自动更新已关闭。'; fi ;;
+    notify)
+        lock_project
+        if [ -f .myblog-auto-enabled ]; then
+            python3 scripts/auto-update.py
+        else
+            echo '自动更新已关闭，本次通知已跳过。'
+        fi ;;
+    *)      echo "用法：sh blogctl {start|stop|status|pull|update|auto-on|auto-off|auto-status}" >&2; exit 2 ;;
 esac
